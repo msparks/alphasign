@@ -31,8 +31,8 @@ tiny numbers next to the pins, so check those before soldering.
 3. Plug the cable into the computer's serial port, or a USB to RS232 adapter.
 4. Turn the sign on and send a message using the example app.
 
-NogginSign connects at 38400 baud, with 8 data bits, no parity and 1 stop bit. It uses the first COM
-port that it finds.
+NogginSign connects at 38400 baud, with 8 data bits, no parity and 1 stop bit. Choose the
+sign's port in the example app, or pass its name to `Sign`, such as `new Sign("COM6")`.
 
 If nothing appears on the sign, check that the green and yellow wires are on the right pins. They are
 easy to mix up, because the pins are mirrored on the back of the plug.

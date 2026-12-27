@@ -1,10 +1,13 @@
 ﻿using EnumsNET;
 using NogginSign;
 using NogginSign.Constants;
+using NogginSign.Exceptions;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace NogginSign.ExampleWpf;
 
@@ -13,7 +16,14 @@ namespace NogginSign.ExampleWpf;
 /// </summary>
 public partial class MainWindow : Window
 {
-	private readonly ISign _sign;
+	/// <summary>
+	/// Opening a port has no timeout of its own, and can hang on a Bluetooth port with nothing connected
+	/// </summary>
+	private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(10);
+
+	private Sign _sign;
+
+	private string _signPortName;
 
 	public MainWindow()
 	{
@@ -24,15 +34,43 @@ public partial class MainWindow : Window
 
 		TextMode.ItemsSource = Enums.GetValues<Mode>().Select(p => new Item<Mode>(p.AsString(EnumFormat.Description), p)).ToList();
 
-		_sign = new Sign();// FakeSign();
+		Loaded += async (sender, e) => await RefreshPorts();
+		Closed += (sender, e) => _sign?.Dispose();
 	}
 
-
-	private void OnSend(object sender, RoutedEventArgs e)
+	private async void OnRefreshPorts(object sender, RoutedEventArgs e)
 	{
-		if(!_sign.Connected)
+		await RefreshPorts();
+	}
+
+	private async Task RefreshPorts()
+	{
+		var selectedPortName = (SignPort.SelectedItem as SerialPortInfo)?.PortName;
+
+		RefreshButton.IsEnabled = false;
+		try
 		{
-			_sign.Connect();
+			var ports = await Task.Run(SerialPortInfo.GetAll);
+			SignPort.ItemsSource = ports;
+			SignPort.SelectedItem = ports.FirstOrDefault(p => p.PortName == selectedPortName) ?? ports.FirstOrDefault();
+			ShowStatus(ports.Count == 0 ? "No serial ports found. Plug in the sign and press Refresh." : "");
+		}
+		catch (Exception ex)
+		{
+			ShowStatus($"Could not list the serial ports. {ex.Message}", isError: true);
+		}
+		finally
+		{
+			RefreshButton.IsEnabled = true;
+		}
+	}
+
+	private async void OnSend(object sender, RoutedEventArgs e)
+	{
+		if (!(SignPort.SelectedItem is SerialPortInfo port))
+		{
+			ShowStatus("Choose the port that the sign is on.", isError: true);
+			return;
 		}
 
 		var text = String.IsNullOrWhiteSpace(SignText.Text)
@@ -42,13 +80,66 @@ public partial class MainWindow : Window
 		var position = (TextPosition.SelectedItem as Item<Position>)?.Value
 			?? Position.Fill;
 
-
 		var mode = (TextMode.SelectedItem as Item<Mode>)?.Value
 			?? Mode.NormalAutoMode;
 
-
 		var command = new SignText(text, position: position, mode: mode, priority: true);
-		var signOutput = _sign.Send(command);
-		Console.WriteLine($"Sign command: {signOutput}");
+
+		SendButton.IsEnabled = false;
+		ShowStatus($"Sending to {port.PortName}...");
+		try
+		{
+			var signOutput = await SendInBackground(port.PortName, command);
+			Console.WriteLine($"Sign command: {signOutput}");
+			ShowStatus($"Sent to {port.PortName}.");
+		}
+		catch (Exception ex) when (ex is NogginSignException || ex is TimeoutException)
+		{
+			ShowStatus(ex.Message, isError: true);
+		}
+		finally
+		{
+			SendButton.IsEnabled = true;
+		}
+	}
+
+	private async Task<string> SendInBackground(string portName, ISignCommand command)
+	{
+		if (_sign == null || _signPortName != portName)
+		{
+			_sign?.Dispose();
+			_sign = new Sign(portName);
+			_signPortName = portName;
+		}
+
+		var sign = _sign;
+		var sending = Task.Run(() =>
+		{
+			if (!sign.Connected)
+			{
+				sign.Connect();
+			}
+			return sign.Send(command);
+		});
+
+		if (await Task.WhenAny(sending, Task.Delay(SendTimeout)) != sending)
+		{
+			// The attempt can't be cancelled, so leave it to finish and use a new connection next time
+			_sign = null;
+			_ = sending.ContinueWith(t =>
+			{
+				_ = t.Exception;
+				sign.Dispose();
+			}, TaskScheduler.Default);
+			throw new TimeoutException($"{portName} is not responding. Is the sign on a different port?");
+		}
+
+		return await sending;
+	}
+
+	private void ShowStatus(string message, bool isError = false)
+	{
+		Status.Text = message;
+		Status.Foreground = isError ? Brushes.Firebrick : Brushes.Black;
 	}
 }

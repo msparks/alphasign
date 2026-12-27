@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NogginSign.ExampleWpf"
         mc:Ignorable="d"
-        Title="NogginSign Writer" Height="250" Width="800">
+        Title="NogginSign Writer" Height="350" Width="800">
     <Grid>
 		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="100" />
@@ -16,6 +16,8 @@
 			<RowDefinition Height="50" />
 			<RowDefinition Height="50" />
 			<RowDefinition Height="50" />
+			<RowDefinition Height="50" />
+			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
 	
         <TextBox x:Name="SignText" Grid.ColumnSpan="2" Padding="8" VerticalContentAlignment="Center"
@@ -30,7 +32,17 @@
 		<ComboBox Name="TextMode" Grid.Row="2" Grid.Column="1"
 				  DisplayMemberPath="Name" />
 
-		<Button Click="OnSend" Grid.Row="3" Grid.ColumnSpan="2"
+		<Label Grid.Row="3">Port</Label>
+		<DockPanel Grid.Row="3" Grid.Column="1">
+			<Button x:Name="RefreshButton" DockPanel.Dock="Right" Width="80"
+					Click="OnRefreshPorts">Refresh</Button>
+			<ComboBox x:Name="SignPort" DisplayMemberPath="Description" />
+		</DockPanel>
+
+		<Button x:Name="SendButton" Click="OnSend" Grid.Row="4" Grid.ColumnSpan="2"
 				FontSize="20" FontWeight="Bold">Send</Button>
+
+		<TextBlock x:Name="Status" Grid.Row="5" Grid.ColumnSpan="2" Margin="8"
+				   TextWrapping="Wrap" />
     </Grid>
 </Window>
