@@ -9,4 +9,34 @@ NogginSign will be a .NET Standard library for
 
 ![Betabrite Prisom displaying the time and temperature updated by a program using the alphasign library.](http://farm9.staticflickr.com/8010/7151560649_2d5f04955b.jpg)
 
+## Connecting the sign
+
+Connect the sign's three wires to a 9-pin RS232 (DE-9) male plug:
+
+| Pin | Signal | Wire   |
+|-----|--------|--------|
+| 2   | RX     | Green  |
+| 3   | TX     | Yellow |
+| 5   | GND    | Blue   |
+
+Leave the other pins unconnected.
+
+![Wiring diagram of the RS232 plug: pin 2 to green, pin 3 to yellow, pin 5 to blue](docs/images/rs232-wiring.svg)
+
+The pins are mirrored on the back of the plug, where you attach the wires. Most plugs also have
+tiny numbers next to the pins, so check those before soldering.
+
+1. Unplug the sign and the computer end of the cable.
+2. Connect the three wires as shown above.
+3. Plug the cable into the computer's serial port, or a USB to RS232 adapter.
+4. Turn the sign on and send a message using the example app.
+
+NogginSign connects at 38400 baud, with 8 data bits, no parity and 1 stop bit. It uses the first COM
+port that it finds.
+
+If nothing appears on the sign, check that the green and yellow wires are on the right pins. They are
+easy to mix up, because the pins are mirrored on the back of the plug.
+
+Only use RS232 levels. A USB to TTL serial adapter (3.3 V or 5 V) isn't the same thing and won't work.
+
 This library was forked from the Python library [alphasign](https://alphasign.readthedocs.io/en/latest/)
