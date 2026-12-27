@@ -3,21 +3,21 @@ using System.Text.RegularExpressions;
 
 namespace NogginSign.Constants
 {
-    class Colours
+    public static class Colours
     {
         // Colours
-        public const string RED       = "\x1C1";
-        public const string GREEN     = "\x1C2";
-        public const string AMBER     = "\x1C3";
-        public const string DIM_RED   = "\x1C4";
-        public const string DIM_GREEN = "\x1C5";
-        public const string BROWN     = "\x1C6";
-        public const string ORANGE    = "\x1C7";
-        public const string YELLOW    = "\x1C8";
-        public const string RAINBOW_1 = "\x1C9";
-        public const string RAINBOW_2 = "\x1CA";
-        public const string COLOR_MIX = "\x1CB";
-        public const string AUTOCOLOR = "\x1CC";
+        public const string RED       = "\u001C1";
+        public const string GREEN     = "\u001C2";
+        public const string AMBER     = "\u001C3";
+        public const string DIM_RED   = "\u001C4";
+        public const string DIM_GREEN = "\u001C5";
+        public const string BROWN     = "\u001C6";
+        public const string ORANGE    = "\u001C7";
+        public const string YELLOW    = "\u001C8";
+        public const string RAINBOW_1 = "\u001C9";
+        public const string RAINBOW_2 = "\u001CA";
+        public const string COLOR_MIX = "\u001CB";
+        public const string AUTOCOLOR = "\u001CC";
 
         /// <summary>
         /// Create color constant for use in TEXT and STRING files.
@@ -26,7 +26,7 @@ namespace NogginSign.Constants
         public static string Rgb(string rgb)
         {
             CheckValidRgg(rgb);
-            return $"\x1CZ{rgb}";
+            return $"\u001CZ{rgb}";
         }
 
         /// <summary>
@@ -36,7 +36,7 @@ namespace NogginSign.Constants
         public static string ShadowRgb(string rgb)
         {
             CheckValidRgg(rgb);
-            return $"\x1CY{rgb}";
+            return $"\u001CY{rgb}";
         }
   
         private static void CheckValidRgg(string rgb)

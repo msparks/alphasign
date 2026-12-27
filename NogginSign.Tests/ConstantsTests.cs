@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+using System.Linq;
+using NogginSign.Constants;
+using Xunit;
+
+namespace NogginSign.Tests
+{
+    /// <summary>
+    /// Checks the exact characters of each constant against the values in the original Python library.
+    /// Expected values are in hex so that they don't depend on C# escape sequences.
+    /// </summary>
+    public class ConstantsTests
+    {
+        private static readonly Dictionary<string, string> ExpectedColours = new Dictionary<string, string>
+        {
+            [nameof(Colours.RED)] = "1C 31",
+            [nameof(Colours.GREEN)] = "1C 32",
+            [nameof(Colours.AMBER)] = "1C 33",
+            [nameof(Colours.DIM_RED)] = "1C 34",
+            [nameof(Colours.DIM_GREEN)] = "1C 35",
+            [nameof(Colours.BROWN)] = "1C 36",
+            [nameof(Colours.ORANGE)] = "1C 37",
+            [nameof(Colours.YELLOW)] = "1C 38",
+            [nameof(Colours.RAINBOW_1)] = "1C 39",
+            [nameof(Colours.RAINBOW_2)] = "1C 41",
+            [nameof(Colours.COLOR_MIX)] = "1C 42",
+            [nameof(Colours.AUTOCOLOR)] = "1C 43",
+        };
+
+        private static readonly Dictionary<string, string> ExpectedCharsets = new Dictionary<string, string>
+        {
+            [nameof(Charsets.FIVE_HIGH_STD)] = "1A 31",
+            [nameof(Charsets.FIVE_STROKE)] = "1A 32",
+            [nameof(Charsets.SEVEN_HIGH_STD)] = "1A 33",
+            [nameof(Charsets.SEVEN_STROKE)] = "1A 34",
+            [nameof(Charsets.SEVEN_HIGH_FANCY)] = "1A 35",
+            [nameof(Charsets.TEN_HIGH_STD)] = "1A 36",
+            [nameof(Charsets.SEVEN_SHADOW)] = "1A 37",
+            [nameof(Charsets.FULL_HEIGHT_FANCY)] = "1A 38",
+            [nameof(Charsets.FULL_HEIGHT_STD)] = "1A 39",
+            [nameof(Charsets.SEVEN_SHADOW_FANCY)] = "1A 3A",
+            [nameof(Charsets.FIVE_WIDE)] = "1A 3B",
+            [nameof(Charsets.SEVEN_WIDE)] = "1A 3C",
+            [nameof(Charsets.SEVEN_FANCY_WIDE)] = "1A 3D",
+            [nameof(Charsets.WIDE_STROKE_FIVE)] = "1A 3E",
+            [nameof(Charsets.FIVE_HIGH_CUST)] = "1A 57",
+            [nameof(Charsets.SEVEN_HIGH_CUST)] = "1A 58",
+            [nameof(Charsets.TEN_HIGH_CUST)] = "1A 59",
+            [nameof(Charsets.FIFTEEN_HIGH_CUST)] = "1A 5A",
+            [nameof(Charsets.WIDE_ON)] = "1D 30 31",
+            [nameof(Charsets.WIDE_OFF)] = "1D 30 30",
+            [nameof(Charsets.DOUBLE_WIDE_ON)] = "1D 31 31",
+            [nameof(Charsets.DOUBLE_WIDE_OFF)] = "1D 31 30",
+            [nameof(Charsets.DOUBLE_HIGH_ON)] = "1D 32 31",
+            [nameof(Charsets.DOUBLE_HIGH_OFF)] = "1D 32 30",
+            [nameof(Charsets.TRUE_DESCENDERS_ON)] = "1D 33 31",
+            [nameof(Charsets.TRUE_DESCENDERS_OFF)] = "1D 33 30",
+            [nameof(Charsets.FIXED_WIDTH_ON)] = "1D 34 31",
+            [nameof(Charsets.FIXED_WIDTH_OFF)] = "1D 34 30",
+            [nameof(Charsets.FANCY_ON)] = "1D 35 31",
+            [nameof(Charsets.FANCY_OFF)] = "1D 35 30",
+            [nameof(Charsets.AUXILIARY_PORT_ON)] = "1D 36 31",
+            [nameof(Charsets.AUXILIARY_PORT_OFF)] = "1D 36 30",
+            [nameof(Charsets.SHADOW_CHARACTERS_ON)] = "1D 37 31",
+            [nameof(Charsets.SHADOW_CHARACTERS_OFF)] = "1D 37 30",
+            [nameof(Charsets.FLASH_ON)] = "07 31",
+            [nameof(Charsets.FLASH_OFF)] = "07 30",
+            [nameof(Charsets.PROPORTIONAL)] = "1E 30",
+            [nameof(Charsets.FIXED_WIDTH)] = "1E 31",
+        };
+
+        [Fact]
+        public void Colours_match_python_library()
+        {
+            Assert.Equal(ExpectedColours, GetConstants(typeof(Colours)));
+        }
+
+        [Fact]
+        public void Charsets_match_python_library()
+        {
+            Assert.Equal(ExpectedCharsets, GetConstants(typeof(Charsets)));
+        }
+
+        [Fact]
+        public void Rgb_colours_start_with_the_colour_control_code()
+        {
+            Assert.Equal("1C 5A 43 43 36 36 46 46", ToHex(Colours.Rgb("CC66FF")));
+            Assert.Equal("1C 59 43 43 36 36 46 46", ToHex(Colours.ShadowRgb("CC66FF")));
+        }
+
+        private static Dictionary<string, string> GetConstants(System.Type type)
+        {
+            return type.GetFields()
+                .Where(f => f.IsLiteral)
+                .ToDictionary(f => f.Name, f => ToHex((string)f.GetRawConstantValue()));
+        }
+
+        private static string ToHex(string value)
+        {
+            return string.Join(" ", value.Select(c => ((int)c).ToString("X2")));
+        }
+    }
+}

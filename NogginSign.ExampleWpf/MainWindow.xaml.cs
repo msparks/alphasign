@@ -16,6 +16,27 @@ namespace NogginSign.ExampleWpf;
 /// </summary>
 public partial class MainWindow : Window
 {
+	private static readonly Item<string>[] NamedColours =
+	{
+		new Item<string>("Red", Colours.RED),
+		new Item<string>("Green", Colours.GREEN),
+		new Item<string>("Amber", Colours.AMBER),
+		new Item<string>("Dim red", Colours.DIM_RED),
+		new Item<string>("Dim green", Colours.DIM_GREEN),
+		new Item<string>("Brown", Colours.BROWN),
+		new Item<string>("Orange", Colours.ORANGE),
+		new Item<string>("Yellow", Colours.YELLOW),
+		new Item<string>("Rainbow 1", Colours.RAINBOW_1),
+		new Item<string>("Rainbow 2", Colours.RAINBOW_2),
+		new Item<string>("Mix", Colours.COLOR_MIX),
+		new Item<string>("Auto", Colours.AUTOCOLOR),
+	};
+
+	/// <summary>
+	/// Sends the name of each colour in that colour, instead of the text
+	/// </summary>
+	private static readonly Item<string> AllColours = new Item<string>("All colours (sends their names instead of your text)", "");
+
 	/// <summary>
 	/// Opening a port has no timeout of its own, and can hang on a Bluetooth port with nothing connected
 	/// </summary>
@@ -33,6 +54,8 @@ public partial class MainWindow : Window
 		//TextPosition.DisplayMemberPath = "Name";
 
 		TextMode.ItemsSource = Enums.GetValues<Mode>().Select(p => new Item<Mode>(p.AsString(EnumFormat.Description), p)).ToList();
+
+		TextColour.ItemsSource = new[] { new Item<string>("None", ""), AllColours }.Concat(NamedColours).ToList();
 
 		Loaded += async (sender, e) => await RefreshPorts();
 		Closed += (sender, e) => _sign?.Dispose();
@@ -76,6 +99,11 @@ public partial class MainWindow : Window
 		var text = String.IsNullOrWhiteSpace(SignText.Text)
 			? "Banana"
 			: SignText.Text;
+
+		var colour = TextColour.SelectedItem as Item<string>;
+		text = colour == AllColours
+			? String.Join(" ", NamedColours.Select(c => c.Value + c.Name))
+			: colour?.Value + text;
 
 		var position = (TextPosition.SelectedItem as Item<Position>)?.Value
 			?? Position.Fill;
