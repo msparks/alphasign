@@ -5,10 +5,10 @@
     /// </summary>
     public static class PacketConstants
     {
-        public const string SOH     = "_01";  // Start of Header
-        public const string STX     = "_02";  // Start of TeXt (precedes a command code)
-        public const string ETX     = "_03";  // End of TeXt
-        public const string EOT     = "_04";  // End Of Transmission
+        public const string SOH     = "\u0001";  // Start of Header
+        public const string STX     = "\u0002";  // Start of TeXt (precedes a command code)
+        public const string ETX     = "\u0003";  // End of TeXt
+        public const string EOT     = "\u0004";  // End Of Transmission
         //public const string #ENQ    = "\x05"  # Enquiry
         //public const string #ACK    = "\x06"  # Acknowledge
         public const string BEL     = "\x07";  // Bell
