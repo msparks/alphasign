@@ -1,0 +1,28 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="ARM" />
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Python files/">
+    <File Path="alphasign/date.py" />
+    <File Path="alphasign/string.py" />
+    <File Path="alphasign/text.py" />
+    <File Path="alphasign/time.py" />
+    <File Path="alphasign/__init__.py" />
+  </Folder>
+  <Folder Name="/Python files/interfaces/">
+    <File Path="alphasign/interfaces/base.py" />
+    <File Path="alphasign/interfaces/local.py" />
+    <File Path="alphasign/interfaces/__init__.py" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="NogginSign.ExampleWpf/NogginSign.ExampleWpf.csproj" />
+  <Project Path="NogginSign/NogginSign.csproj" />
+</Solution>
