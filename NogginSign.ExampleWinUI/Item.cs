@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace NogginSign.ExampleWpf;
+namespace NogginSign.ExampleWinUI;
 
 public class Item<T>
 {

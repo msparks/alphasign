@@ -5,7 +5,7 @@ using System.Linq;
 using System.Management;
 using System.Text.RegularExpressions;
 
-namespace NogginSign.ExampleWpf;
+namespace NogginSign.ExampleWinUI;
 
 /// <summary>
 /// A serial port, with the name of the device that Windows shows in Device Manager

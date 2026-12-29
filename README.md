@@ -29,7 +29,7 @@ tiny numbers next to the pins, so check those before soldering.
 1. Unplug the sign and the computer end of the cable.
 2. Connect the three wires as shown above.
 3. Plug the cable into the computer's serial port, or a USB to RS232 adapter.
-4. Turn the sign on and send a message using the example app or the [command line tool](#command-line-tool).
+4. Turn the sign on and send a message using the [example app](#example-app) or the [command line tool](#command-line-tool).
 
 NogginSign connects at 38400 baud, with 8 data bits, no parity and 1 stop bit. Choose the
 sign's port in the example app, or pass its name to `Sign`, such as `new Sign("COM6")`.
@@ -38,6 +38,19 @@ If nothing appears on the sign, check that the green and yellow wires are on the
 easy to mix up, because the pins are mirrored on the back of the plug.
 
 Only use RS232 levels. A USB to TTL serial adapter (3.3 V or 5 V) isn't the same thing and won't work.
+
+## Example app
+
+`NogginSign.ExampleWinUI` is a WinUI 3 app for Windows that writes messages and sends them to a sign. It
+needs the .NET 10 SDK. Run it from the root of this repository:
+
+```
+dotnet run --project NogginSign.ExampleWinUI
+```
+
+Type your message on the sign at the top. It shows the message's text and colour, but not its mode or
+position. Put `{}` in the message to show a value there, which you can then update without sending the
+message again.
 
 ## Command line tool
 
