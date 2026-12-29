@@ -1,0 +1,458 @@
+# Alpha protocol notes
+
+How to talk to an Alpha LED sign, and how to do it with NogginSign.
+
+These are our own notes, so that this project doesn't depend on the manufacturer's documents staying
+online. They cover what NogginSign uses, not the whole protocol. See [Sources](#sources) for the manual.
+
+- [How a message gets to the sign](#how-a-message-gets-to-the-sign)
+- [Show a message](#show-a-message)
+- [Positions](#positions)
+- [Modes](#modes)
+- [Several sections in one message](#several-sections-in-one-message)
+- [Colours, fonts and speed](#colours-fonts-and-speed)
+- [Store several messages](#store-several-messages)
+- [Values that change](#values-that-change)
+- [Clock](#clock)
+- [Beep, reset and clear](#beep-reset-and-clear)
+- [Commands NogginSign doesn't have](#commands-nogginsign-doesnt-have)
+- [Things to watch out for](#things-to-watch-out-for)
+- [What we have checked on a real sign](#what-we-have-checked-on-a-real-sign)
+- [Sources](#sources)
+
+The examples use a `sign` that is already connected:
+
+```csharp
+using NogginSign;
+using NogginSign.Constants;
+
+using var sign = new Sign("COM6");
+sign.Connect();
+```
+
+Under each example is what it sends. To see this without a sign, use `new FakeSign()`. Its `Send` returns
+the packet and doesn't send anything.
+
+## How a message gets to the sign
+
+Everything sent to a sign is a packet:
+
+| Part | Sent as | Meaning |
+|---|---|---|
+| Start of header | `_01` | A packet is starting |
+| Type code | `Z` | Which kind of sign it is for. `Z` is all of them. |
+| Address | `00` | Which sign it is for, as two hex digits. `00` is all of them. |
+| Start of text | `_02` | The command is next |
+| Command code | `A` | What to do, from the table below |
+| Data | | Depends on the command |
+| End of transmission | `_04` | The packet is finished |
+
+NogginSign always uses type `Z` and address `00`, so every sign on the cable gets the message.
+
+| Command | Meaning | In NogginSign |
+|---|---|---|
+| `A` | Write a text | `SignText` |
+| `G` | Write a string | `SignString` |
+| `E` | Special functions, such as the clock and memory | `AllocateMemory`, `SetTime`, `Beep` and others |
+| `B`, `H`, `F` | Read a text, a string or a special function | Not supported |
+| `I`, `K`, `M` | Write a picture (small, RGB or large) | Not supported |
+
+### Control codes
+
+Characters below hex 20 are control codes. There are three ways to send them, and NogginSign uses the
+"3-byte" way: an underscore, then the code as two hex digits. Escape, which is hex 1B, is sent as `_1B`.
+
+The usual "1-byte" way sends the code itself, and starts each packet with five null characters so that the
+sign can work out the baud rate. The 3-byte way leaves them out, so the sign and the computer must already
+be using the same speed.
+
+### Serial settings
+
+NogginSign uses 38400 baud, 8 data bits, no parity and 1 stop bit.
+
+| Protocol version | Year | Fastest baud rate | Data format |
+|---|---|---|---|
+| EZ KEY II | 1991 | 4800 | 7 data bits, even parity, 2 stop bits |
+| Alpha 1.0 | 1995 | 9600 | The same, or 8 data bits, no parity, 1 stop bit |
+| Alpha 2.0 | 2001 | 38400 | Either |
+| Alpha 3.0 | 2003 | 38400 | Either |
+
+The manual lists BetaBrite signs, and most others from before 2001, as Alpha 1.0 or older. They may not work
+at 38400 baud, and NogginSign has no setting for this yet.
+
+## Show a message
+
+The simplest message is a priority message. It hides everything else, and needs no setting up:
+
+```csharp
+sign.Send(new SignText("Hello", mode: Mode.NormalHold, priority: true));
+```
+
+```text
+_01Z00_02A0_1B0bHello_04
+```
+
+After the command code `A`, the data is:
+
+| Part | Here | Meaning |
+|---|---|---|
+| Label | `0` | Where to store it. `0` is the priority message. |
+| Escape | `_1B` | A position and mode are next |
+| Position | `0` | Fill |
+| Mode | `b` | Hold |
+| Text | `Hello` | |
+
+It stays until you send an empty one, and then the sign goes back to its stored messages:
+
+```csharp
+sign.Send(new SignText(null, priority: true));
+```
+
+```text
+_01Z00_02A0_04
+```
+
+A priority message has room for 125 bytes, including the codes inside it. NogginSign doesn't check this.
+
+## Positions
+
+| Position | Code | Where the text goes |
+|---|---|---|
+| `MiddleLine` | space | Centred vertically |
+| `TopLine` | `"` | From the top, leaving at least one line free |
+| `BottomLine` | `&` | Straight after the top line's text |
+| `Fill` | `0` | All the lines, centred vertically |
+| `Left` | `1` | The left side. Alpha 3.0 only. |
+| `Right` | `2` | The right side. Alpha 3.0 only. |
+
+A one-line sign ignores the position. The line between top and bottom stays where it is until something uses
+the middle or fill position.
+
+## Modes
+
+The mode is how the text appears.
+
+| Mode | Code | | Mode | Code |
+|---|---|---|---|---|
+| `NormalRotate` | `a` | | `NormalWipeRight` | `l` |
+| `NormalHold` | `b` | | `NormalScroll` | `m` |
+| `NormalFlash` | `c` | | `NormalAutoMode` | `o` |
+| `NormalRollUp` | `e` | | `NormalRollIn` | `p` |
+| `NormalRollDown` | `f` | | `NormalRollOut` | `q` |
+| `NormalRollLeft` | `g` | | `NormalWipeIn` | `r` |
+| `NormalRollRight` | `h` | | `NormalWipeOut` | `s` |
+| `NormalWipeUp` | `i` | | `NormalCompressedRotate` | `t` |
+| `NormalWipeDown` | `j` | | `NormalExplode` (Alpha 3.0) | `u` |
+| `NormalWipeLeft` | `k` | | `NormalClock` (Alpha 3.0) | `v` |
+
+- **Rotate** moves the text from right to left. **Hold** keeps it still. **Auto** lets the sign choose.
+- **Roll** pushes the old message out of the way. **Wipe** draws over it.
+- **Clock** is a wipe that goes round clockwise. It doesn't show the time.
+
+Special modes and graphics are `n` followed by another character:
+
+| Mode | Code | | Mode | Code |
+|---|---|---|---|---|
+| `SpecialTwinkle` | `n0` | | `SpecialTrumpetAnimation` | `nB` |
+| `SpecialSparkle` | `n1` | | `SpecialCycleColors` | `nC` |
+| `SpecialSnow` | `n2` | | `GraphicThankYou` | `nS` |
+| `SpecialInterlock` | `n3` | | `GraphicNoSmoking` | `nU` |
+| `SpecialSwitch` | `n4` | | `GraphicDontDrinkDrive` | `nV` |
+| `SpecialSlide` | `n5` | | `GraphicRunningAnimal` | `nW` |
+| `SpecialSpray` | `n6` | | `GraphicFishAnimation` | `nW` |
+| `SpecialStarburst` | `n7` | | `GraphicFireworks` | `nX` |
+| `SpecialWelcome` | `n8` | | `GraphicTurboCar` | `nY` |
+| `SpecialSlotMachine` | `n9` | | `GraphicBalloonAnimation` | `nY` |
+| `SpecialNewsFlash` | `nA` | | `GraphicCherryBomb` | `nZ` |
+
+Two pairs share a code. Which one you see depends on the sign.
+
+The graphics are animations and can't show text. To show text after one, add another section:
+
+```csharp
+sign.Send(SignText.FromSections(new[]
+{
+    new TextSection(" ", mode: Mode.GraphicFireworks),
+    new TextSection("Happy New Year", mode: Mode.NormalHold)
+}, priority: true));
+```
+
+```text
+_01Z00_02A0_1B0nX _1B0bHappy New Year_04
+```
+
+The space is there because NogginSign leaves out sections that have no text.
+
+## Several sections in one message
+
+A message can have more than one position and mode, each followed by its text. The sign shows them in order,
+then starts again.
+
+### Two lines at the same time
+
+```csharp
+sign.Send(SignText.FromSections(new[]
+{
+    new TextSection(Speeds.NO_HOLD + "Top", Position.TopLine, Mode.NormalHold),
+    new TextSection("Bottom", Position.BottomLine, Mode.NormalHold)
+}, priority: true));
+```
+
+```text
+_01Z00_02A0_1B"b_09Top_1B&bBottom_04
+```
+
+The sign pauses after each section. `NO_HOLD` removes the pause, so the bottom line follows straight away. It
+has no effect on the rotate and compressed rotate modes.
+
+### A heading with changing text below it
+
+Sections in the same position take turns, and the other line stays as it is:
+
+```csharp
+sign.Send(SignText.FromSections(new[]
+{
+    new TextSection("Top", Position.TopLine, Mode.NormalHold),
+    new TextSection("One", Position.BottomLine, Mode.NormalHold),
+    new TextSection("Two", Position.BottomLine, Mode.NormalHold)
+}, priority: true));
+```
+
+```text
+_01Z00_02A0_1B"bTop_1B&bOne_1B&bTwo_04
+```
+
+### One message after another
+
+```csharp
+sign.Send(SignText.FromSections(new[]
+{
+    new TextSection("Hello", Position.Fill, Mode.NormalRollLeft),
+    new TextSection("World", Position.Fill, Mode.NormalFlash)
+}, priority: true));
+```
+
+```text
+_01Z00_02A0_1B0gHello_1B0cWorld_04
+```
+
+## Colours, fonts and speed
+
+These are codes inside the text. They change everything after them:
+
+```csharp
+var text = $"{Colours.RED}Red {Colours.GREEN}green {Charsets.WIDE_ON}wide{Charsets.WIDE_OFF} {Characters.HEART}";
+sign.Send(new SignText(text, mode: Mode.NormalHold, priority: true));
+```
+
+```text
+_01Z00_02A0_1B0b_1C1Red _1C2green _1D01wide_1D00 _08l_04
+```
+
+| Codes | Class | What they do |
+|---|---|---|
+| `_1C` and a character | `Colours` | Colour. `Colours.Rgb("FF8800")` is Alpha 3.0 only. |
+| `_1A` and a character | `Charsets` | Font, such as `SEVEN_HIGH_STD` |
+| `_1D`, a character, then `1` or `0` | `Charsets` | Turns a style on or off, such as `WIDE_ON` |
+| `_1E` and `0` or `1` | `Charsets` | `PROPORTIONAL` or `FIXED_WIDTH` characters |
+| `_07` and `1` or `0` | `Charsets` | `FLASH_ON` or `FLASH_OFF` |
+| `_15` to `_19` | `Speeds` | `SPEED_1` (slowest) to `SPEED_5` (fastest) |
+| `_09` | `Speeds` | `NO_HOLD`, for no pause |
+| `_08` and a character | `Characters`, `Counters` | A symbol, or the value of one of the sign's counters |
+| `_0C` | `PacketConstants.NP` | New page |
+| `_0D` | `PacketConstants.CR` | New line |
+
+Not every sign has every colour, font and style.
+
+This puts two lines in one section. They share a mode, but can have different colours:
+
+```csharp
+sign.Send(new SignText($"{Colours.RED}Hello{PacketConstants.CR}{Colours.GREEN}World", mode: Mode.NormalHold, priority: true));
+```
+
+```text
+_01Z00_02A0_1B0b_1C1Hello_0D_1C2World_04
+```
+
+## Store several messages
+
+The sign can store texts and show them in turn, even after the computer is disconnected. First tell it how
+much room each one needs, then send them, then say what order to show them in:
+
+```csharp
+var first = new SignText("First", "A", mode: Mode.NormalHold);
+var second = new SignText("Second", "B", mode: Mode.NormalRollLeft);
+
+sign.Send(new AllocateMemory(first, second));
+sign.Send(first);
+sign.Send(second);
+sign.Send(new SetRunSequence(new[] { first, second }));
+sign.Send(new SignText(null, priority: true));
+```
+
+```text
+_01Z00_02E$AAU0040FFFFBAU0040FFFF_04
+_01Z00_02AA_1B0bFirst_04
+_01Z00_02AB_1B0gSecond_04
+_01Z00_02E.TUAB_04
+_01Z00_02A0_04
+```
+
+The last one clears any priority message, which would hide the others.
+
+**`AllocateMemory` erases every message on the sign**, so include everything you need in one go.
+Text `A` is there from the start, so if that is all you need you can send it without allocating anything.
+
+Each file in the memory table is 11 characters:
+
+| Part | First file | Meaning |
+|---|---|---|
+| Label | `A` | One character. Don't use `0`, which is the priority message. |
+| Type | `A` | `A` for a text, `B` for a string |
+| Keyboard | `U` | `U` if the sign's remote control can change it, `L` if it can't. Strings must be `L`. |
+| Size | `0040` | Bytes to reserve, in hex. This is 64. |
+| Times | `FFFF` | When to show a text. `FF` is always. Strings use `0000`. |
+
+In the run sequence, `T` follows each text's times, and `U` lets the remote control change the order.
+
+## Values that change
+
+Sending a text makes the sign blank for a moment. To change part of a message without that, put a string
+inside the text and send only the string:
+
+```csharp
+var temperature = new SignString("20", size: 10);
+var text = new SignText($"Temperature: {Charsets.FIXED_WIDTH}{temperature.InsertCode}", mode: Mode.NormalHold);
+
+sign.Send(new AllocateMemory(text, temperature));
+sign.Send(temperature);
+sign.Send(text);
+sign.Send(new SetRunSequence(new[] { text }));
+sign.Send(new SignText(null, priority: true));
+
+// Later, change only the value
+sign.Send(new SignString("21", size: 10));
+```
+
+```text
+_01Z00_02E$AAU0040FFFF1BL000A0000_04
+_01Z00_02G120_04
+_01Z00_02AA_1B0bTemperature: _1E1_101_04
+_01Z00_02E.TUA_04
+_01Z00_02A0_04
+_01Z00_02G121_04
+```
+
+`_101` is where the string goes: code `_10`, then the string's label, which is `1`.
+
+- A string holds up to 125 bytes. Its label can't be `0` or `?`.
+- Fixed width characters, and values that are always the same length, stop the rest of the text from moving
+  when the value changes.
+- Strings can have colours, but the two rainbow colours don't work in them.
+
+## Clock
+
+Set the sign's clock, then put the time and date in a message:
+
+```csharp
+var now = new DateTime(2026, 12, 29, 20, 45, 0);
+sign.Send(new SetTime(now));
+sign.Send(new SetDate(now));
+sign.Send(new SetDayOfWeek(now.DayOfWeek));
+sign.Send(new SetTimeFormat(TimeFormat.TwentyFourHour));
+
+var text = $"{ClockCodes.Date(DateFormat.DayOfWeek)} {ClockCodes.TIME}";
+sign.Send(new SignText(text, mode: Mode.NormalHold, priority: true));
+```
+
+```text
+_01Z00_02E 2045_04
+_01Z00_02E;122926_04
+_01Z00_02E&3_04
+_01Z00_02E'M_04
+_01Z00_02A0_1B0b_0B9 _13_04
+```
+
+| Command | Data |
+|---|---|
+| `E` and a space | The time as `HHmm`, always 24-hour |
+| `E;` | The date as `MMddyy` |
+| `E&` | The day of the week, from `1` for Sunday to `7` for Saturday |
+| `E'` | `S` for 12-hour or `M` for 24-hour |
+
+The sign moves on to the next day of the week at midnight. The manual doesn't say that about the date, and the
+Python library says it doesn't, so set the date each day.
+
+## Beep, reset and clear
+
+```csharp
+sign.Send(new Beep(frequency: 128, duration: 0.5, repeat: 2));
+sign.Send(new SoftReset());
+sign.Send(new ClearMemory());
+```
+
+```text
+_01Z00_02E(28052_04
+_01Z00_02E,_04
+_01Z00_02E$_04
+```
+
+- **Beep** is `E(2`, then the frequency (`80`, two hex digits), the length in tenths of a second (`5`) and the
+  number of repeats (`2`). Many signs can't receive anything while they beep, so wait for it to finish.
+- **Soft reset** restarts the sign and keeps its messages.
+- **Clear memory** erases every message. `Sign` waits a second afterwards to let the sign finish.
+
+## Commands NogginSign doesn't have
+
+`ISignCommand` only needs a `ToString` that returns the packet, so you can add your own. The speaker is off by
+default, and `E!` turns it on:
+
+```csharp
+sign.Send(new EnableSpeaker());
+
+class EnableSpeaker : ISignCommand
+{
+    public override string ToString() => "_01Z00_02E!00_04";
+}
+```
+
+```text
+_01Z00_02E!00_04
+```
+
+Use `_` and two hex digits for control codes. To turn the speaker off, send `FF` instead of `00`.
+
+The manual also covers pictures, reading from the sign, showing texts at set times, dimming, counters and
+checksums.
+
+## Things to watch out for
+
+- **Underscores:** the sign treats `_` as the start of a control code, and NogginSign doesn't change the ones in
+  your text. `_5F` should show an underscore, but we haven't tried it.
+- **Accents and symbols:** `Sign` sends plain ASCII, so characters such as `é` and `£` arrive as `?`.
+- **New lines:** use `PacketConstants.CR`. `PacketConstants.NEWLINE` is hex 0A, which the manual gives no
+  meaning to.
+- **Counters:** they need a sign with the counter upgrade. `Counters.COUNTER_5` is also wrong: the manual says
+  `"\u0008~"`. Counters use texts `1` to `5` for the messages they show when they reach their target, so on
+  those signs include them when you allocate memory.
+
+## What we have checked on a real sign
+
+The examples in [Several sections in one message](#several-sections-in-one-message) are based on tests on an
+Aspect TeleCaster, a two-line sign, at 38400 baud:
+
+- Top and bottom lines show together.
+- Sections with the same position take turns, and the other line stays as it is.
+
+The rest comes from the manual and the Python library. The packets shown are what NogginSign sends, but that
+doesn't mean every sign supports them. Please add to this list when you try something.
+
+## Sources
+
+- *Alpha Sign Communications Protocol*, document 9708-8061, by Adaptive Micro Systems. These notes were checked
+  against revision F (March 10, 2006). Search for the document number if these links stop working:
+  - [Revision F, from Alpha American](https://www.alpha-american.com/alpha-manuals/M-Protocol.pdf) (slow to download)
+  - [Revision E, from an MIT alumni page](https://alumni.media.mit.edu/~aggelos/papers/alphasign.pdf)
+- [alphasign](https://github.com/msparks/alphasign), the Python library by Matt Sparks that NogginSign is based on.
+
+The manual is copyrighted and can't be shared without permission, so please don't add a copy to this repository.

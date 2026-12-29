@@ -1,9 +1,10 @@
 # NogginSign
 
 NogginSign is a .NET Standard library for
-[Alpha American](http://www.alpha-american.com/) LED signs, such as the
-[Betabrite](http://www.betabrite.com/). It implements the
+[Alpha American](http://www.alpha-american.com/) LED signs. It implements the
 [Alpha Communications Protocol](http://www.alpha-american.com/p-alpha-communications-protocol.html).
+
+The [protocol notes](docs/protocol.md) explain what is sent to the sign, with an example of each part in C#.
 
 [Read the Docs](https://alphasign.readthedocs.io/en/latest/)
 
