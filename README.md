@@ -52,6 +52,8 @@ Type your message on the sign at the top. It shows the message's text and colour
 position. Put `{}` in the message to show a value there, which you can then update without sending the
 message again.
 
+Turn on "Two lines" to type a top line and a bottom line, each with its own colour and mode.
+
 ## Command line tool
 
 `NogginSign.Cli` sends test messages to a sign. It needs the .NET 10 SDK. Run it from the root of
@@ -61,6 +63,7 @@ this repository:
 dotnet run --project NogginSign.Cli -- ports
 dotnet run --project NogginSign.Cli -- send "Hello" --port COM6
 dotnet run --project NogginSign.Cli -- send "Hello" --port COM6 --colour red --mode NormalHold --position MiddleLine
+dotnet run --project NogginSign.Cli -- send "Hello" --bottom "World" --port COM6
 dotnet run --project NogginSign.Cli -- clear --port COM6
 dotnet run --project NogginSign.Cli -- beep --port COM6
 dotnet run --project NogginSign.Cli -- reset --port COM6
@@ -70,7 +73,8 @@ dotnet run --project NogginSign.Cli -- string-setup "Temperature: {}" --port COM
 dotnet run --project NogginSign.Cli -- string-update 21 --port COM6
 ```
 
-`ports` lists the serial ports, `send` shows a message and `clear` removes it. `beep` makes the sign
+`ports` lists the serial ports, `send` shows a message and `clear` removes it. Add `--bottom` to `send` to
+show a [second line](#two-lines). `beep` makes the sign
 beep and `reset` restarts it without losing its messages. `clear-memory` erases all the messages
 stored on the sign, without asking first.
 
@@ -81,6 +85,33 @@ messages stored on the sign.
 
 Add `--dry-run` to any command except `ports` to see the packet without sending it, which doesn't
 need a port. Use `--help` to see all the options.
+
+## Two lines
+
+If your sign is tall enough, one message can show a top line and a bottom line at the same time. Each
+section has its own position and mode:
+
+```csharp
+sign.Send(SignText.FromSections(new[]
+{
+    new TextSection($"{Colours.RED}Hello", Position.TopLine, Mode.NormalHold),
+    new TextSection($"{Colours.GREEN}World", Position.BottomLine, Mode.NormalHold)
+}, priority: true));
+```
+
+Two separate priority messages don't do this, because the second one replaces the first.
+
+Sections with the same position are shown one after the other, and then repeat. Other lines stay as they
+are, so this keeps "Top" on the top line while the bottom line switches between "One" and "Two":
+
+```csharp
+sign.Send(SignText.FromSections(new[]
+{
+    new TextSection("Top", Position.TopLine, Mode.NormalHold),
+    new TextSection("One", Position.BottomLine, Mode.NormalHold),
+    new TextSection("Two", Position.BottomLine, Mode.NormalHold)
+}, priority: true));
+```
 
 ## Strings
 

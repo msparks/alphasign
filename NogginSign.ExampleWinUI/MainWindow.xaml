@@ -4,9 +4,19 @@
 		xmlns:local="using:NogginSign.ExampleWinUI"
 		Title="NogginSign Writer">
 	<Grid x:Name="Root" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+		<Grid.Resources>
+			<DataTemplate x:Key="ColourTemplate" x:DataType="local:SignColour">
+				<StackPanel Orientation="Horizontal" Spacing="10">
+					<Ellipse Width="14" Height="14" VerticalAlignment="Center" Fill="{x:Bind Brush}"
+							 Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}" StrokeThickness="1" />
+					<TextBlock Text="{x:Bind Name}" />
+				</StackPanel>
+			</DataTemplate>
+		</Grid.Resources>
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
@@ -19,31 +29,14 @@
 				<Border x:Name="SignFrame" Background="#2B2B2E" BorderBrush="#48484C" BorderThickness="2" CornerRadius="10"
 						Padding="10" RequestedTheme="Dark">
 					<Grid Background="#0A0808" CornerRadius="4" Height="132">
-						<TextBox x:Name="MessageText" Text="What would you like to say" AutomationProperties.Name="Message"
-								 PlaceholderText="Type a message, or leave empty to clear the sign"
-								 FontFamily="Consolas" FontSize="32" FontWeight="Bold" CharacterSpacing="80"
-								 TextAlignment="Center" TextWrapping="Wrap" Padding="20,8">
-							<!-- The default template replaces the text's colour when the box is focused or hovered over -->
-							<TextBox.Template>
-								<ControlTemplate TargetType="TextBox">
-									<Grid Background="Transparent">
-										<TextBlock x:Name="PlaceholderTextContentPresenter" Text="{TemplateBinding PlaceholderText}"
-												   Foreground="#8A8A8E" FontSize="20" FontWeight="Normal" CharacterSpacing="0"
-												   Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
-												   TextAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False" />
-										<ScrollViewer x:Name="ContentElement" Padding="{TemplateBinding Padding}" VerticalAlignment="Center"
-													  HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
-													  VerticalScrollBarVisibility="Auto" IsTabStop="False" ZoomMode="Disabled" />
-									</Grid>
-								</ControlTemplate>
-							</TextBox.Template>
-						</TextBox>
-
-						<!-- Covers the message when the message box can't show what the sign will -->
-						<TextBlock x:Name="Preview" Visibility="Collapsed" IsHitTestVisible="False" Margin="20,8"
-								   FontFamily="Consolas" FontSize="32" FontWeight="Bold" CharacterSpacing="80"
-								   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-								   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3" />
+						<Grid.RowDefinitions>
+							<RowDefinition Height="*" />
+							<RowDefinition x:Name="BottomRow" Height="0" />
+						</Grid.RowDefinitions>
+						<local:SignLine x:Name="TopLine" />
+						<local:SignLine x:Name="BottomLine" Grid.Row="1" Visibility="Collapsed" />
+						<Rectangle x:Name="LineDivider" Grid.Row="1" Height="1" VerticalAlignment="Top" Fill="#2B2B2E"
+								   Visibility="Collapsed" />
 					</Grid>
 				</Border>
 
@@ -67,30 +60,33 @@
 							<ColumnDefinition Width="*" />
 							<ColumnDefinition Width="*" />
 							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
-						<ComboBox x:Name="TextColour" Header="Colour" HorizontalAlignment="Stretch">
-							<ComboBox.ItemTemplate>
-								<DataTemplate x:DataType="local:SignColour">
-									<StackPanel Orientation="Horizontal" Spacing="10">
-										<Ellipse Width="14" Height="14" VerticalAlignment="Center" Fill="{x:Bind Brush}"
-												 Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}" StrokeThickness="1" />
-										<TextBlock Text="{x:Bind Name}" />
-									</StackPanel>
-								</DataTemplate>
-							</ComboBox.ItemTemplate>
-						</ComboBox>
-						<ComboBox x:Name="TextMode" Grid.Column="1" Header="Mode" DisplayMemberPath="Name"
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+						</Grid.RowDefinitions>
+						<ComboBox x:Name="TopColour" Header="Colour" ItemTemplate="{StaticResource ColourTemplate}"
+								  HorizontalAlignment="Stretch" />
+						<ComboBox x:Name="TopMode" Grid.Column="1" Header="Mode" DisplayMemberPath="Name"
 								  HorizontalAlignment="Stretch" />
 						<ComboBox x:Name="TextPosition" Grid.Column="2" Header="Position" DisplayMemberPath="Name"
 								  HorizontalAlignment="Stretch" />
+						<ToggleSwitch x:Name="TwoLinesSwitch" Grid.Column="3" Header="Two lines" MinWidth="0"
+									  Toggled="OnTwoLinesToggled" />
+
+						<ComboBox x:Name="BottomColour" Grid.Row="1" Header="Bottom colour" ItemTemplate="{StaticResource ColourTemplate}"
+								  HorizontalAlignment="Stretch" Margin="0,12,0,0" Visibility="Collapsed" />
+						<ComboBox x:Name="BottomMode" Grid.Row="1" Grid.Column="1" Header="Bottom mode" DisplayMemberPath="Name"
+								  HorizontalAlignment="Stretch" Margin="0,12,0,0" Visibility="Collapsed" />
 					</Grid>
 				</Border>
-
-				<InfoBar x:Name="Status" IsOpen="False" />
 			</StackPanel>
 		</ScrollViewer>
 
-		<Border Grid.Row="2" Padding="24,16" BorderThickness="0,1,0,0"
+		<InfoBar x:Name="Status" Grid.Row="2" IsOpen="False" Margin="24,0,24,16" MaxWidth="832" />
+
+		<Border Grid.Row="3" Padding="24,16" BorderThickness="0,1,0,0"
 				Background="{ThemeResource LayerFillColorDefaultBrush}"
 				BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
 			<Grid ColumnSpacing="8" MaxWidth="832">

@@ -1,5 +1,8 @@
 ﻿using NogginSign.Constants;
+using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace NogginSign
 {
@@ -42,12 +45,44 @@ namespace NogginSign
             Priority = priority;
             Text = text;
 
-            var modeField = $"{PacketConstants.ESC}{position.ToCode()}{Mode.ToCode()}";
+            var modeField = ToModeField(position, mode);
 
             var content = !string.IsNullOrEmpty(Text)
                 ? $"{CommandCodes.WRITE_TEXT}{(priority ? "0" : Label)}{modeField}{Text}"
                 : $"{CommandCodes.WRITE_TEXT}{(priority ? "0" : Label)}";
             _packet = new Packet(content);
+        }
+
+        /// <summary>
+        /// Creates a message from several sections, such as a top line and a bottom line that show at the same time.
+        /// The sign needs to be tall enough for two lines to do that.
+        /// Sections with the same position are shown one after the other.
+        /// </summary>
+        /// <param name="sections">The sections, in order. Any without text are left out.</param>
+        /// <param name="label">The label of the file on the sign to write to. Not used for priority messages.</param>
+        /// <param name="priority">Show this message instead of all others. This clears the priority message if no section has text.</param>
+        /// <param name="size">
+        /// The most characters to make room for when this is allocated with <see cref="AllocateMemory"/>.
+        /// Each section after the first uses at least three more than its text.
+        /// </param>
+        public static SignText FromSections(IEnumerable<TextSection> sections, string label = "A", bool priority = false, int? size = null)
+        {
+            var all = sections?.ToList();
+            if (all == null || all.Count == 0)
+            {
+                throw new ArgumentException("Give at least one section", nameof(sections));
+            }
+
+            var used = all.Where(s => !string.IsNullOrEmpty(s.Text)).ToList();
+            var first = used.FirstOrDefault() ?? all[0];
+            var others = used.Skip(1).Select(s => ToModeField(s.Position, s.Mode) + s.Text);
+
+            return new SignText(first.Text + string.Concat(others), label, first.Position, first.Mode, priority, size);
+        }
+
+        private static string ToModeField(Position position, Mode mode)
+        {
+            return $"{PacketConstants.ESC}{position.ToCode()}{mode.ToCode()}";
         }
 
         public override string ToString()

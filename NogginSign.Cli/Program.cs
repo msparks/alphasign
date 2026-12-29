@@ -26,6 +26,8 @@ Options for send:
   --position <name>            Such as Fill (default) or MiddleLine
   --mode <name>                Such as NormalAutoMode (default) or NormalHold
   --colour <name>              Such as red or dimgreen
+  --bottom <text>              Show this on the bottom line, and the other text on the top line.
+                               Both use the same colour and mode, which is NormalHold by default.
 
 Options for everything except ports:
   --dry-run                    Show the packet without sending it. No port is needed.";
@@ -60,7 +62,7 @@ try
 			{
 				throw new ArgumentException("Give the text to send, such as: send \"Hello\" --port COM6");
 			}
-			var options = ReadOptions(args.Skip(2), "--port", "--position", "--mode", "--colour", "--dry-run");
+			var options = ReadOptions(args.Skip(2), "--port", "--position", "--mode", "--colour", "--bottom", "--dry-run");
 			await Send(options, CreateMessage(args[1], options));
 			return 0;
 
@@ -142,13 +144,32 @@ static void ListPorts()
 
 SignText CreateMessage(string text, Dictionary<string, string> options)
 {
+	var hasBottom = options.TryGetValue("--bottom", out var bottomText);
+	if (hasBottom && bottomText.Length == 0)
+	{
+		throw new ArgumentException("Give the text for the bottom line, such as: --bottom \"World\"");
+	}
+	if (hasBottom && options.ContainsKey("--position"))
+	{
+		throw new ArgumentException("Use either --position or --bottom, because --bottom sets the position of both lines");
+	}
+
 	var position = options.TryGetValue("--position", out var positionName) ? ParseName<Position>(positionName) : Position.Fill;
-	var mode = options.TryGetValue("--mode", out var modeName) ? ParseName<Mode>(modeName) : Mode.NormalAutoMode;
+	var mode = options.TryGetValue("--mode", out var modeName) ? ParseName<Mode>(modeName) : hasBottom ? Mode.NormalHold : Mode.NormalAutoMode;
 
 	var colour = "";
 	if (options.TryGetValue("--colour", out var colourName) && !colours.TryGetValue(colourName, out colour))
 	{
 		throw new ArgumentException($"Unknown colour '{colourName}'. Use one of: {string.Join(", ", colours.Keys)}");
+	}
+
+	if (hasBottom)
+	{
+		return SignText.FromSections(new[]
+		{
+			new TextSection(colour + text, Position.TopLine, mode),
+			new TextSection(colour + bottomText, Position.BottomLine, mode)
+		}, priority: true);
 	}
 
 	return new SignText(colour + text, position: position, mode: mode, priority: true);
