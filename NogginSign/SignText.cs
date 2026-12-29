@@ -1,14 +1,21 @@
 ﻿using NogginSign.Constants;
+using System.Globalization;
 
 namespace NogginSign
 {
-	public class SignText : ISignCommand
+	public class SignText : SignFile
     {
-        public string Label { get; }
+        private const int DefaultSize = 64;
+        private const int MaxSize = 0xFFFF;
 
         public Mode Mode { get; }
 
         public Position Position { get; }
+
+        /// <summary>
+        /// Is this message shown instead of all others
+        /// </summary>
+        public bool Priority { get; }
 
         public string Text { get; }
 
@@ -23,11 +30,16 @@ namespace NogginSign
         /// <param name="position">Where to show the message</param>
         /// <param name="mode">How to show the message</param>
         /// <param name="priority">Show this message instead of all others</param>
-        public SignText(string text, string label = "A", Position position = Position.Fill, Mode mode = Mode.NormalAutoMode, bool priority = false)
+        /// <param name="size">
+        /// The most characters to make room for when this is allocated with <see cref="AllocateMemory"/>.
+        /// If this is not set it is 64, or longer if the message needs it.
+        /// </param>
+        public SignText(string text, string label = "A", Position position = Position.Fill, Mode mode = Mode.NormalAutoMode, bool priority = false, int? size = null)
+            : base(label, text, size, DefaultSize, MaxSize)
         {
-            Label = label;
             Mode = mode;
             Position = position;
+            Priority = priority;
             Text = text;
 
             var modeField = $"{PacketConstants.ESC}{position.ToCode()}{Mode.ToCode()}";
@@ -41,6 +53,11 @@ namespace NogginSign
         public override string ToString()
         {
             return _packet.ToString();
+        }
+
+        internal override string ToAllocation()
+        {
+            return $"{Label}A{CommandCodes.UNLOCKED}{Size.ToString("X4", CultureInfo.InvariantCulture)}FFFF";
         }
 
     }

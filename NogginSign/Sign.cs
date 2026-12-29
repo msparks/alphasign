@@ -3,12 +3,18 @@ using System;
 using System.Diagnostics.Contracts;
 using System.IO;
 using System.IO.Ports;
+using System.Threading;
 
 namespace NogginSign
 {
 	public sealed class Sign : ISign, IDisposable
 	{
 		private const int WriteTimeoutMilliseconds = 3000;
+
+		/// <summary>
+		/// How long the sign needs after its memory is cleared or allocated, before anything else is sent
+		/// </summary>
+		private const int ClearMemoryDelayMilliseconds = 1000;
 
 		private readonly string _portName;
 
@@ -66,6 +72,11 @@ namespace NogginSign
 			catch (Exception ex) when (IsPortException(ex))
 			{
 				throw new NogginSignConnectionException($"Could not send to {_port.PortName}. {ex.Message}", ex);
+			}
+
+			if (command is ClearMemory || command is AllocateMemory)
+			{
+				Thread.Sleep(ClearMemoryDelayMilliseconds);
 			}
 
 			return commandText;

@@ -49,11 +49,70 @@ dotnet run --project NogginSign.Cli -- ports
 dotnet run --project NogginSign.Cli -- send "Hello" --port COM6
 dotnet run --project NogginSign.Cli -- send "Hello" --port COM6 --colour red --mode NormalHold --position MiddleLine
 dotnet run --project NogginSign.Cli -- clear --port COM6
+dotnet run --project NogginSign.Cli -- beep --port COM6
+dotnet run --project NogginSign.Cli -- reset --port COM6
+dotnet run --project NogginSign.Cli -- clear-memory --port COM6
+dotnet run --project NogginSign.Cli -- clock --port COM6
+dotnet run --project NogginSign.Cli -- string-setup "Temperature: {}" --port COM6
+dotnet run --project NogginSign.Cli -- string-update 21 --port COM6
 ```
 
-`ports` lists the serial ports, `send` shows a message and `clear` removes it. Add `--dry-run` to
-`send` or `clear` to see the packet without sending it, which doesn't need a port. Use `--help` to
-see all the options.
+`ports` lists the serial ports, `send` shows a message and `clear` removes it. `beep` makes the sign
+beep and `reset` restarts it without losing its messages. `clear-memory` erases all the messages
+stored on the sign, without asking first.
+
+`clock` sets the sign's [clock](#date-and-time) from the computer's, then shows the day, time and date.
+
+`string-setup` and `string-update` try out [strings](#strings). `string-setup` also erases all the
+messages stored on the sign.
+
+Add `--dry-run` to any command except `ports` to see the packet without sending it, which doesn't
+need a port. Use `--help` to see all the options.
+
+## Strings
+
+A string is a value inside a text that you can change without sending the text again. The sign needs
+memory for both before you send them:
+
+```csharp
+using var sign = new Sign("COM6");
+sign.Connect();
+
+var temperature = new SignString("20", size: 10);
+var text = new SignText($"Temperature: {temperature.InsertCode}");
+
+sign.Send(new AllocateMemory(text, temperature));
+sign.Send(temperature);
+sign.Send(text);
+sign.Send(new SetRunSequence(new[] { text }));
+
+// Later, change only the string
+sign.Send(new SignString("21", size: 10));
+```
+
+`AllocateMemory` replaces the sign's whole memory and erases its messages, so allocate every text and
+string you need together. Each one needs a different label. The default is `A` for texts and `1` for
+strings.
+
+Sizes are fixed when memory is allocated. If you set a size, you get an exception when the data is
+too long for it. A priority message hides other texts until it is cleared.
+
+## Date and time
+
+Set the sign's clock, then use `ClockCodes` to show it in a message:
+
+```csharp
+var now = DateTime.Now;
+sign.Send(new SetDate(now));
+sign.Send(new SetDayOfWeek(now.DayOfWeek));
+sign.Send(new SetTime(now));
+sign.Send(new SetTimeFormat(TimeFormat.TwentyFourHour));
+
+sign.Send(new SignText($"{ClockCodes.TIME} {ClockCodes.Date(DateFormat.DayMonthYearSlashes)}"));
+```
+
+According to the Python library, the sign doesn't move on to the next date by itself, so set the date
+each day.
 
 ## Differences from the Python library
 

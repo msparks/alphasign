@@ -42,9 +42,23 @@ public partial class MainWindow : Window
 	/// </summary>
 	private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(10);
 
+	/// <summary>
+	/// Marks where the value goes in the text
+	/// </summary>
+	private const string ValuePlaceholder = "{}";
+
+	private const int ValueSize = 32;
+
 	private Sign _sign;
 
 	private string _signPortName;
+
+	private bool _isSending;
+
+	/// <summary>
+	/// The port of the sign that is showing a text with a value in it, or null if there isn't one
+	/// </summary>
+	private string _valuePortName;
 
 	public MainWindow()
 	{
@@ -90,12 +104,6 @@ public partial class MainWindow : Window
 
 	private async void OnSend(object sender, RoutedEventArgs e)
 	{
-		if (!(SignPort.SelectedItem is SerialPortInfo port))
-		{
-			ShowStatus("Choose the port that the sign is on.", isError: true);
-			return;
-		}
-
 		var colour = TextColour.SelectedItem as Item<string>;
 		string text;
 		if (colour == AllColours)
@@ -118,27 +126,139 @@ public partial class MainWindow : Window
 		var mode = (TextMode.SelectedItem as Item<Mode>)?.Value
 			?? Mode.NormalAutoMode;
 
-		var command = new SignText(text, position: position, mode: mode, priority: true);
+		if (text.Contains(ValuePlaceholder))
+		{
+			await SendTextWithValue(text, position, mode);
+			return;
+		}
 
-		SendButton.IsEnabled = false;
+		var command = new SignText(text, position: position, mode: mode, priority: true);
+		if (await SendCommands(text.Length == 0 ? "Cleared the message" : "Sent", command))
+		{
+			// The value's text is now hidden or cleared
+			_valuePortName = null;
+			UpdateControls();
+		}
+	}
+
+	/// <summary>
+	/// Sends the text and its value separately, so that the value can be updated later
+	/// </summary>
+	private async Task SendTextWithValue(string text, Position position, Mode mode)
+	{
+		if (!TryCreateValue(out var value))
+		{
+			return;
+		}
+
+		var answer = MessageBox.Show(this,
+			"Sending text with a value in it erases all the messages stored on the sign. Do you want to continue?",
+			"Send text with a value", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+		if (answer != MessageBoxResult.OK)
+		{
+			return;
+		}
+
+		var portName = SelectedPortName;
+		var message = new SignText(text.Replace(ValuePlaceholder, value.InsertCode), position: position, mode: mode);
+		var isSent = await SendCommands("Sent the text and its value",
+			new AllocateMemory(message, value),
+			value,
+			message,
+			new SetRunSequence(new[] { message }),
+			// A priority message would hide the text
+			new SignText(null, priority: true));
+
+		// If this failed part way through, the sign's memory may not have room for the value
+		_valuePortName = isSent ? portName : null;
+		UpdateControls();
+	}
+
+	private async void OnUpdateValue(object sender, RoutedEventArgs e)
+	{
+		if (TryCreateValue(out var value))
+		{
+			await SendCommands("Updated the value", value);
+		}
+	}
+
+	private bool TryCreateValue(out SignString value)
+	{
+		try
+		{
+			// The size is fixed when the value is first sent, so setting it here rejects updates that are too long
+			value = new SignString(TextValue.Text, size: ValueSize);
+			return true;
+		}
+		catch (ArgumentException)
+		{
+			ShowStatus($"The value can't be longer than {ValueSize} characters.", isError: true);
+			value = null;
+			return false;
+		}
+	}
+
+	private string SelectedPortName => (SignPort.SelectedItem as SerialPortInfo)?.PortName;
+
+	private void OnTextChanged(object sender, TextChangedEventArgs e)
+	{
+		UpdateControls();
+	}
+
+	private void OnPortChanged(object sender, SelectionChangedEventArgs e)
+	{
+		UpdateControls();
+	}
+
+	private void UpdateControls()
+	{
+		// The text is set while the window is still being created
+		if (!IsInitialized)
+		{
+			return;
+		}
+
+		var canUpdate = _valuePortName != null && _valuePortName == SelectedPortName;
+		SendButton.IsEnabled = !_isSending;
+		TextValue.IsEnabled = canUpdate || SignText.Text.Contains(ValuePlaceholder);
+		UpdateButton.IsEnabled = canUpdate && !_isSending;
+	}
+
+	/// <summary>
+	/// Sends commands to the chosen port and shows what happened
+	/// </summary>
+	/// <returns>Whether they were all sent</returns>
+	private async Task<bool> SendCommands(string doneMessage, params ISignCommand[] commands)
+	{
+		if (!(SignPort.SelectedItem is SerialPortInfo port))
+		{
+			ShowStatus("Choose the port that the sign is on.", isError: true);
+			return false;
+		}
+
+		_isSending = true;
+		UpdateControls();
 		ShowStatus($"Sending to {port.PortName}...");
 		try
 		{
-			var signOutput = await SendInBackground(port.PortName, command);
+			var signOutput = await SendInBackground(port.PortName, commands);
 			Console.WriteLine($"Sign command: {signOutput}");
-			ShowStatus(text.Length == 0 ? $"Cleared the message on {port.PortName}." : $"Sent to {port.PortName}.");
+			ShowStatus($"{doneMessage} on {port.PortName}.");
+			return true;
 		}
 		catch (Exception ex) when (ex is NogginSignException || ex is TimeoutException)
 		{
 			ShowStatus(ex.Message, isError: true);
+			return false;
 		}
 		finally
 		{
-			SendButton.IsEnabled = true;
+			_isSending = false;
+			UpdateControls();
 		}
 	}
 
-	private async Task<string> SendInBackground(string portName, ISignCommand command)
+	private async Task<string> SendInBackground(string portName, ISignCommand[] commands)
 	{
 		if (_sign == null || _signPortName != portName)
 		{
@@ -154,7 +274,7 @@ public partial class MainWindow : Window
 			{
 				sign.Connect();
 			}
-			return sign.Send(command);
+			return String.Join(" ", commands.Select(sign.Send));
 		});
 
 		if (await Task.WhenAny(sending, Task.Delay(SendTimeout)) != sending)

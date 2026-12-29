@@ -20,6 +20,7 @@
         //public const string #FF     = "\x0C"  # Form Feed
         public const string NP      = "\x0C";  // New Page
         public const string CR      = "\x0D";  // Carriage Return
+        public const string CALL_STRING = "\u0010";  // Show a STRING file, followed by its label
         public const string CAN     = "\x18";  // Cancel
         public const string SUB     = "\x1A";  // Substitute (select charset)
         public const string ESC     = "\x1B";  // Escape character
