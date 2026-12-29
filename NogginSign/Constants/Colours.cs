@@ -22,31 +22,34 @@ namespace NogginSign.Constants
         /// <summary>
         /// Create color constant for use in TEXT and STRING files.
         /// </summary>
-        /// <param name="rgb">6-character hex string in form RRGGBB.</param>
+        /// <param name="rgb">6-character hex string in form RRGGBB, with or without a leading #.</param>
+        /// <exception cref="SignColourException">The colour is not in this form</exception>
         public static string Rgb(string rgb)
         {
-            CheckValidRgg(rgb);
-            return $"\u001CZ{rgb}";
+            return $"\u001CZ{ParseRgb(rgb)}";
         }
 
         /// <summary>
         /// Create shadow color constant for use in TEXT and STRING files.
         /// </summary>
-        /// <param name="rgb">6-character hex string in form RRGGBB.</param>
+        /// <param name="rgb">6-character hex string in form RRGGBB, with or without a leading #.</param>
+        /// <exception cref="SignColourException">The colour is not in this form</exception>
         public static string ShadowRgb(string rgb)
         {
-            CheckValidRgg(rgb);
-            return $"\u001CY{rgb}";
-        }
-  
-        private static void CheckValidRgg(string rgb)
-        {
-            var isValid = Regex.IsMatch(rgb, "");
-            if(!isValid)
-            {
-                throw new SignColourException();
-            }
+            return $"\u001CY{ParseRgb(rgb)}";
         }
 
+        /// <summary>
+        /// Checks a colour and returns it without its leading #
+        /// </summary>
+        private static string ParseRgb(string rgb)
+        {
+            var match = Regex.Match(rgb ?? "", @"\A#?([0-9A-Fa-f]{6})\z");
+            if (!match.Success)
+            {
+                throw new SignColourException($"'{rgb}' is not a valid colour. Use six hex digits, such as CC66FF.");
+            }
+            return match.Groups[1].Value;
+        }
     }
 }

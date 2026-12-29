@@ -55,4 +55,10 @@ dotnet run --project NogginSign.Cli -- clear --port COM6
 `send` or `clear` to see the packet without sending it, which doesn't need a port. Use `--help` to
 see all the options.
 
-This library was forked from the Python library [alphasign](https://alphasign.readthedocs.io/en/latest/)
+## Differences from the Python library
+
+This library was forked from the Python library [alphasign](https://alphasign.readthedocs.io/en/latest/).
+
+The default position and mode of a message are different. `SignText` uses `Position.Fill` and
+`Mode.NormalAutoMode`, but Python uses the middle line and rotate. To match Python, use
+`new SignText("Hello", position: Position.MiddleLine, mode: Mode.NormalRotate)`.

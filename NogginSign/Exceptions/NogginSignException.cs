@@ -11,7 +11,9 @@ namespace NogginSign.Exceptions
 
 	public class SignColourException : NogginSignException
 	{
+		public SignColourException() : base() { }
 
+		public SignColourException(string msg) : base(msg) { }
 	}
 
 	public class NogginSignConnectionException : NogginSignException

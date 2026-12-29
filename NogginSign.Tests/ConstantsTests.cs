@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NogginSign.Constants;
+using NogginSign.Exceptions;
 using Xunit;
 
 namespace NogginSign.Tests
@@ -86,6 +87,32 @@ namespace NogginSign.Tests
         {
             Assert.Equal("1C 5A 43 43 36 36 46 46", ToHex(Colours.Rgb("CC66FF")));
             Assert.Equal("1C 59 43 43 36 36 46 46", ToHex(Colours.ShadowRgb("CC66FF")));
+        }
+
+        [Theory]
+        [InlineData("CC66FF")]
+        [InlineData("cc66ff")]
+        public void Rgb_colours_can_start_with_a_hash(string rgb)
+        {
+            Assert.Equal(Colours.Rgb(rgb), Colours.Rgb("#" + rgb));
+            Assert.Equal(Colours.ShadowRgb(rgb), Colours.ShadowRgb("#" + rgb));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("#")]
+        [InlineData("CC66F")]
+        [InlineData("CC66FFF")]
+        [InlineData("##CC66FF")]
+        [InlineData("CC66FG")]
+        [InlineData("CC66FF\n")]
+        [InlineData(" CC66FF")]
+        [InlineData("red")]
+        public void Invalid_rgb_colours_are_rejected(string rgb)
+        {
+            Assert.Throws<SignColourException>(() => Colours.Rgb(rgb));
+            Assert.Throws<SignColourException>(() => Colours.ShadowRgb(rgb));
         }
 
         private static Dictionary<string, string> GetConstants(System.Type type)

@@ -14,6 +14,15 @@ namespace NogginSign
 
         private readonly Packet _packet;
 
+        /// <summary>
+        /// Creates a message for the sign.
+        /// The default position and mode are different from the Python library, which uses MiddleLine and NormalRotate.
+        /// </summary>
+        /// <param name="text">The message. Use null or an empty string with <paramref name="priority"/> to clear the priority message.</param>
+        /// <param name="label">The label of the file on the sign to write to. Not used for priority messages.</param>
+        /// <param name="position">Where to show the message</param>
+        /// <param name="mode">How to show the message</param>
+        /// <param name="priority">Show this message instead of all others</param>
         public SignText(string text, string label = "A", Position position = Position.Fill, Mode mode = Mode.NormalAutoMode, bool priority = false)
         {
             Label = label;
@@ -23,7 +32,7 @@ namespace NogginSign
 
             var modeField = $"{PacketConstants.ESC}{position.ToCode()}{Mode.ToCode()}";
 
-            var content = Text != null
+            var content = !string.IsNullOrEmpty(Text)
                 ? $"{CommandCodes.WRITE_TEXT}{(priority ? "0" : Label)}{modeField}{Text}"
                 : $"{CommandCodes.WRITE_TEXT}{(priority ? "0" : Label)}";
             _packet = new Packet(content);

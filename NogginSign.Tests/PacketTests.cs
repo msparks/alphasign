@@ -30,10 +30,12 @@ namespace NogginSign.Tests
             Assert.Equal($"_01Z00_02AA_1B0bA {expected}B_04", command.ToString());
         }
 
-        [Fact]
-        public void Priority_text_without_a_message_has_no_mode()
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void Priority_text_without_a_message_has_no_mode(string text)
         {
-            var command = new SignText(null, priority: true);
+            var command = new SignText(text, priority: true);
 
             Assert.Equal("_01Z00_02A0_04", command.ToString());
         }

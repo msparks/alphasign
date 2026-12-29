@@ -96,14 +96,21 @@ public partial class MainWindow : Window
 			return;
 		}
 
-		var text = String.IsNullOrWhiteSpace(SignText.Text)
-			? "Banana"
-			: SignText.Text;
-
 		var colour = TextColour.SelectedItem as Item<string>;
-		text = colour == AllColours
-			? String.Join(" ", NamedColours.Select(c => c.Value + c.Name))
-			: colour?.Value + text;
+		string text;
+		if (colour == AllColours)
+		{
+			text = String.Join(" ", NamedColours.Select(c => c.Value + c.Name));
+		}
+		else if (String.IsNullOrWhiteSpace(SignText.Text))
+		{
+			// Empty text clears the message, so don't add a colour code to it
+			text = "";
+		}
+		else
+		{
+			text = colour?.Value + SignText.Text;
+		}
 
 		var position = (TextPosition.SelectedItem as Item<Position>)?.Value
 			?? Position.Fill;
@@ -119,7 +126,7 @@ public partial class MainWindow : Window
 		{
 			var signOutput = await SendInBackground(port.PortName, command);
 			Console.WriteLine($"Sign command: {signOutput}");
-			ShowStatus($"Sent to {port.PortName}.");
+			ShowStatus(text.Length == 0 ? $"Cleared the message on {port.PortName}." : $"Sent to {port.PortName}.");
 		}
 		catch (Exception ex) when (ex is NogginSignException || ex is TimeoutException)
 		{
