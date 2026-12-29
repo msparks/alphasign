@@ -13,5 +13,11 @@
         public const string SPEED_3 = "\x17";
         public const string SPEED_4 = "\x18";
         public const string SPEED_5 = "\x19";
+
+        /// <summary>
+        /// Don't pause after showing the text. Use this on a top line, so that the bottom line appears straight after it.
+        /// This isn't in the Python library.
+        /// </summary>
+        public const string NO_HOLD = "\u0009";
     }
 }

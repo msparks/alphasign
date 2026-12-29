@@ -167,7 +167,8 @@ SignText CreateMessage(string text, Dictionary<string, string> options)
 	{
 		return SignText.FromSections(new[]
 		{
-			new TextSection(colour + text, Position.TopLine, mode),
+			// Without a pause here, the bottom line appears straight after the top line
+			new TextSection(Speeds.NO_HOLD + colour + text, Position.TopLine, mode),
 			new TextSection(colour + bottomText, Position.BottomLine, mode)
 		}, priority: true);
 	}

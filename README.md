@@ -94,10 +94,13 @@ section has its own position and mode:
 ```csharp
 sign.Send(SignText.FromSections(new[]
 {
-    new TextSection($"{Colours.RED}Hello", Position.TopLine, Mode.NormalHold),
+    new TextSection($"{Speeds.NO_HOLD}{Colours.RED}Hello", Position.TopLine, Mode.NormalHold),
     new TextSection($"{Colours.GREEN}World", Position.BottomLine, Mode.NormalHold)
 }, priority: true));
 ```
+
+The sign shows the sections in order and pauses after each one. `Speeds.NO_HOLD` removes the pause after
+the top line, so the bottom line appears straight after it.
 
 Two separate priority messages don't do this, because the second one replaces the first.
 

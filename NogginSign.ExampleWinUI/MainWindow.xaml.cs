@@ -167,11 +167,14 @@ public sealed partial class MainWindow : Window
 			return new List<TextSection> { CreateSection(TopLine, position, TopMode) };
 		}
 
-		return new List<TextSection>
+		var top = CreateSection(TopLine, Position.TopLine, TopMode);
+		var bottom = CreateSection(BottomLine, Position.BottomLine, BottomMode);
+		if (top.Text.Length > 0 && bottom.Text.Length > 0)
 		{
-			CreateSection(TopLine, Position.TopLine, TopMode),
-			CreateSection(BottomLine, Position.BottomLine, BottomMode)
-		};
+			// Without a pause here, the bottom line appears straight after the top line
+			top = new TextSection(Speeds.NO_HOLD + top.Text, top.Position, top.Mode);
+		}
+		return new List<TextSection> { top, bottom };
 	}
 
 	private static TextSection CreateSection(SignLine line, Position position, ComboBox modeBox)

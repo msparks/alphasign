@@ -21,6 +21,7 @@ namespace NogginSign.Tests
         [InlineData(Charsets.WIDE_ON, "_1D01")]
         [InlineData(Charsets.FLASH_ON, "_071")]
         [InlineData(Speeds.SPEED_5, "_19")]
+        [InlineData(Speeds.NO_HOLD, "_09")]
         [InlineData(Characters.HEART, "_08l")]
         [InlineData(Counters.COUNTER_1, "_08z")]
         public void Codes_in_text_are_converted(string code, string expected)
