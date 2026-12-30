@@ -26,5 +26,5 @@
   <Project Path="NogginSign.Cli/NogginSign.Cli.csproj" />
   <Project Path="NogginSign.ExampleWinUI/NogginSign.ExampleWinUI.csproj" />
   <Project Path="NogginSign.Tests/NogginSign.Tests.csproj" />
-  <Project Path="NogginSign/NogginSign.csproj" />
+  <Project Path="NogginSign.Protocols/NogginSign.Protocols.csproj" />
 </Solution>

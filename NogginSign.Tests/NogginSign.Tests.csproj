@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NogginSign\NogginSign.csproj" />
+    <ProjectReference Include="..\NogginSign.Protocols\NogginSign.Protocols.csproj" />
   </ItemGroup>
 
 </Project>
