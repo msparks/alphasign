@@ -2,14 +2,14 @@
 
 NogginSign is a .NET Standard library for
 [Alpha American](http://www.alpha-american.com/) LED signs. It implements the
-[Alpha Sign Communications Protocol](http://www.alpha-american.com/p-alpha-communications-protocol.html).
+[Alpha Sign Communications Protocol](https://alpha-american.com/alpha-manuals/M-Protocol.pdf).
 
 The library is the `NogginSign.Protocols` project. The types for Alpha signs are in the `NogginSign.Protocols.Alpha`
 namespace, and `NogginSign.Protocols` has the ones that other protocols could share, such as `ISign` and `FakeSign`.
 
 The [protocol notes](docs/protocol.md) explain what is sent to the sign, with an example of each part in C#.
 
-[Read the Docs](https://alphasign.readthedocs.io/en/latest/)
+[Read the AlphaSign Docs](https://alphasign.readthedocs.io/en/latest/)
 
 ![TeleCaster Sign displaying a message using NogginSign.](NogginSign.jpg)
 
