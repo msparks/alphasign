@@ -118,8 +118,9 @@ To decide:
 - 2026-12-31 — Added `SignPicture`, with the pause in `Sign`, unit tests and docs. The CLI's `info` shows a picture's height and width. Sent a 31 x 255 picture (2.2 seconds) and a 16 x 16 face to the TeleCaster with it, and both read back the same.
 - 2026-12-31 — Added a picture example to the README, and one with a heart between words to `docs/protocol.md`. The user saw the heart correctly on the TeleCaster.
 - 2026-12-31 — Tried the 22 built-in symbols in `Characters`. None show on the TeleCaster, and the manual only lists them for other signs, so the docs now say so.
-- 2026-12-31 — Added `Emoji`, with 44 drawings 7 pixels high. All of them were stored correctly on the TeleCaster. The user hasn't said yet whether any need redrawing.
+- 2026-12-31 — Added `Emoji`, with 44 drawings 7 pixels high. All of them were stored correctly on the TeleCaster. The user looked at them all, and none need redrawing.
 - 2026-12-31 — Fixed a bug from before this branch: `AllocateMemory` didn't leave room for a text's position and mode, so the sign rejected stored texts that filled their space. It now reserves 4 more bytes for each text, because special modes use one more byte than the others.
+- 2026-12-31 — Added `SignPicture.WithColor`, which changes a picture's main colour, and its accents too if asked. The TeleCaster stored 12 recoloured emojis without errors.
 
 ---
 

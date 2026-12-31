@@ -82,6 +82,42 @@ public class PictureTests
 	}
 
 	[Fact]
+	public void Change_the_color()
+	{
+		var picture = new SignPicture(["00200", "02020", "22222"], "C", PictureColors.ThreeColor);
+
+		var red = picture.WithColor(PixelColor.Red);
+
+		Assert.Equal(["00100", "01010", "11111"], red.Rows);
+		Assert.Equal("C", red.Label);
+		Assert.Equal("_01Z00_02E$CDU03052000_04", new AllocateMemory(red).ToString());
+		Assert.Equal(["00200", "02020", "22222"], picture.Rows);
+	}
+
+	[Fact]
+	public void Changing_the_color_can_keep_or_change_the_accents()
+	{
+		var face = new SignPicture(["333", "131", "303"]);
+
+		Assert.Equal(["888", "181", "808"], face.WithColor(PixelColor.Yellow).Rows);
+		Assert.Equal(["888", "888", "808"], face.WithColor(PixelColor.Yellow, keepAccents: false).Rows);
+	}
+
+	[Fact]
+	public void Changing_the_color_of_a_blank_picture_does_nothing()
+	{
+		Assert.Equal(["000"], new SignPicture(["000"]).WithColor(PixelColor.Red).Rows);
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(9)]
+	public void Changing_to_an_unknown_color_throws(int color)
+	{
+		Assert.Throws<ArgumentException>(() => new SignPicture(Triangle).WithColor((PixelColor)color));
+	}
+
+	[Fact]
 	public void Largest_picture()
 	{
 		var picture = new SignPicture(Enumerable.Repeat(new string('8', 255), 31));

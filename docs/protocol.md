@@ -438,7 +438,19 @@ This shows a red heart between "I" and "LEDs".
 var heart = new SignPicture(Emoji.HEART, label: "B");
 ```
 
-They are all 7 pixels high, to match normal text, and only use red, green and amber:
+Use `WithColor` to change the main colour of an emoji, or of any other picture:
+
+```csharp
+var heart = new SignPicture(Emoji.HEART, label: "B").WithColor(PixelColor.Green);
+```
+
+It changes the main colour, which is the one with the most pixels, and keeps the accents. For example, a green `CAR` still
+has amber wheels. To make the whole picture one colour, use `WithColor(PixelColor.Green, keepAccents: false)`.
+
+The colour is part of the stored picture, so to show the same emoji in two colours, make two pictures with different
+labels.
+
+The emojis are all 7 pixels high, to match normal text, and only use red, green and amber:
 
 | Group | Names |
 |---|---|

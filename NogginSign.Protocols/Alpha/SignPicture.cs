@@ -17,8 +17,10 @@ public class SignPicture : SignFile
 {
 	private const int MaxHeight = 31;
 	private const int MaxWidth = 255;
+	private const char Off = '0';
 
 	private readonly string _allocation;
+	private readonly PictureColors _colors;
 	private readonly string _packetText;
 
 	/// <param name="rows">The rows from top to bottom, up to 31. They must all be the same length, up to 255.</param>
@@ -30,6 +32,7 @@ public class SignPicture : SignFile
 		var all = rows?.ToList();
 		CheckRows(all);
 
+		_colors = colors;
 		Rows = all.AsReadOnly();
 		Height = all.Count;
 		Width = all[0].Length;
@@ -70,6 +73,33 @@ public class SignPicture : SignFile
 	/// Where the first row starts in the packet. The sign needs a pause before this.
 	/// </summary>
 	internal int RowsIndex { get; }
+
+	/// <summary>
+	/// Makes a copy of this picture in another color, with the same label.
+	/// </summary>
+	/// <param name="color">The new color</param>
+	/// <param name="keepAccents">
+	/// True to change only the main color, which is the one with the most pixels, and keep accents such as red eyes on an
+	/// amber face. Accents that are already the new color won't stand out. False to make every lit pixel the new color.
+	/// </param>
+	public SignPicture WithColor(PixelColor color, bool keepAccents = true)
+	{
+		if (!Enum.IsDefined(typeof(PixelColor), color))
+		{
+			throw new ArgumentException("Not a valid color", nameof(color));
+		}
+
+		var mainColor = Rows.SelectMany(row => row)
+			.Where(pixel => pixel != Off)
+			.GroupBy(pixel => pixel)
+			.OrderByDescending(pixels => pixels.Count())
+			.FirstOrDefault()?.Key;
+		var newPixel = (char)(Off + (int)color);
+
+		var rows = Rows.Select(row => string.Concat(row.Select(pixel =>
+			pixel == Off || (keepAccents && pixel != mainColor) ? pixel : newPixel)));
+		return new SignPicture(rows, Label, _colors);
+	}
 
 	public override string ToString()
 	{
