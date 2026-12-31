@@ -42,7 +42,7 @@ public class ReadMemoryTests
 
 		var files = new ReadMemoryConfiguration().ParseReply(CreateReply(contents));
 
-		Assert.Equal(new[] { ("B", MemoryFileType.Text, false, 100), ("1", MemoryFileType.String, true, 10) },
+		Assert.Equal(new[] { ("B", MemoryFileType.Text, false, 104), ("1", MemoryFileType.String, true, 10) },
 			files.Select(f => (f.Label, f.Type, f.Locked, f.Size)));
 	}
 

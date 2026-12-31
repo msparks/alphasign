@@ -43,7 +43,7 @@ public class PictureTests
 	{
 		var command = new AllocateMemory(new SignText("Hi"), new SignString("20"), new SignPicture(Triangle));
 
-		Assert.Equal("_01Z00_02E$AAU0040FFFF1BL00200000BDU03054000_04", command.ToString());
+		Assert.Equal("_01Z00_02E$AAU0044FFFF1BL00200000BDU03054000_04", command.ToString());
 	}
 
 	[Theory]

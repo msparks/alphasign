@@ -35,7 +35,8 @@ public abstract class SizedSignFile : SignFile
 	}
 
 	/// <summary>
-	/// How many bytes to allocate for this on the sign. Each control code character counts as one byte.
+	/// How many bytes of data this can hold on the sign. Each control code character counts as one byte.
+	/// <see cref="AllocateMemory"/> also makes room for the position and mode of a text.
 	/// </summary>
 	public int Size { get; }
 }

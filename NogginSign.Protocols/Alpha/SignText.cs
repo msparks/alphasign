@@ -9,7 +9,14 @@ namespace NogginSign.Protocols.Alpha;
 public class SignText : SizedSignFile
 {
     private const int DefaultSize = 64;
-    private const int MaxSize = 0xFFFF;
+
+    /// <summary>
+    /// The most bytes that the escape, position and mode before the text can use. The sign stores these with the text.
+    /// Special modes use two bytes, and always allowing for them means the mode can be changed later.
+    /// </summary>
+    private const int ModeFieldSize = 4;
+
+    private const int MaxSize = 0xFFFF - ModeFieldSize;
 
     public Mode Mode { get; }
 
@@ -92,7 +99,8 @@ public class SignText : SizedSignFile
 
     internal override string ToAllocation()
     {
-        return $"{Label}A{CommandCodes.UNLOCKED}{Size.ToString("X4", CultureInfo.InvariantCulture)}FFFF";
+        var allocated = Size + ModeFieldSize;
+        return $"{Label}A{CommandCodes.UNLOCKED}{allocated.ToString("X4", CultureInfo.InvariantCulture)}FFFF";
     }
 
 }

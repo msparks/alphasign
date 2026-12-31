@@ -33,7 +33,7 @@ public class CommandTests
 	{
 		var command = new AllocateMemory(new SignText("Hi"), new SignString("hello", "6"));
 
-		Assert.Equal("_01Z00_02E$AAU0040FFFF6BL00200000_04", command.ToString());
+		Assert.Equal("_01Z00_02E$AAU0044FFFF6BL00200000_04", command.ToString());
 	}
 
 	[Fact]
@@ -91,6 +91,23 @@ public class CommandTests
 		Assert.Throws<ArgumentException>(() => new SignString(new string('x', 126)));
 		Assert.Throws<ArgumentOutOfRangeException>(() => new SignString("", size: 0));
 		Assert.Throws<ArgumentOutOfRangeException>(() => new SignString("", size: 126));
+	}
+
+	[Theory]
+	[InlineData(100, Mode.NormalHold, "0068")]
+	[InlineData(100, Mode.SpecialTwinkle, "0068")]
+	[InlineData(0xFFFB, Mode.NormalHold, "FFFF")]
+	public void Allocation_has_room_for_the_position_and_mode(int length, Mode mode, string expected)
+	{
+		var command = new AllocateMemory(new SignText(new string('x', length), mode: mode));
+
+		Assert.Equal($"_01Z00_02E$AAU{expected}FFFF_04", command.ToString());
+	}
+
+	[Fact]
+	public void Text_too_long_to_allocate_throws()
+	{
+		Assert.Throws<ArgumentException>(() => new SignText(new string('x', 0xFFFC)));
 	}
 
 	[Fact]

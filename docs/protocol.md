@@ -308,7 +308,7 @@ sign.Send(new SignText(null, priority: true));
 ```
 
 ```text
-_01Z00_02E$AAU0040FFFFBAU0040FFFF_04
+_01Z00_02E$AAU0044FFFFBAU0044FFFF_04
 _01Z00_02AA_1B0bFirst_04
 _01Z00_02AB_1B0gSecond_04
 _01Z00_02E.TUAB_04
@@ -327,7 +327,7 @@ Each file in the memory table is 11 characters:
 | Label | `A` | One character. Don't use `0`, which is the priority message. |
 | Type | `A` | `A` for a text, `B` for a string, `D` for a [picture](#pictures) |
 | Keyboard | `U` | `U` if the sign's remote control can change it, `L` if it can't. Strings must be `L`. |
-| Size | `0040` | Bytes to reserve, in hex. This is 64. |
+| Size | `0044` | Bytes to reserve, in hex. This is 68: 64 for the text, and 4 for its position and mode. |
 | Times | `FFFF` | When to show a text. `FF` is always. Strings use `0000`. |
 
 In the run sequence, `T` follows each text's times, and `U` lets the remote control change the order.
@@ -352,7 +352,7 @@ sign.Send(new SignString("21", size: 10));
 ```
 
 ```text
-_01Z00_02E$AAU0040FFFF1BL000A0000_04
+_01Z00_02E$AAU0044FFFF1BL000A0000_04
 _01Z00_02G120_04
 _01Z00_02AA_1B0bTemperature: _1E1_101_04
 _01Z00_02E.TUA_04
@@ -384,7 +384,7 @@ sign.Send(new SignText(null, priority: true));
 ```
 
 ```text
-_01Z00_02E$AAU0040FFFFBDU03054000_04
+_01Z00_02E$AAU0044FFFFBDU03054000_04
 _01Z00_02IB030500200_0D02020_0D22222_0D_04
 _01Z00_02AA_1B0b_14B_04
 _01Z00_02E.TUA_04
@@ -424,7 +424,7 @@ sign.Send(new SetRunSequence(new[] { text }));
 ```
 
 ```text
-_01Z00_02E$AAU0040FFFFBDU07074000_04
+_01Z00_02E$AAU0044FFFFBDU07074000_04
 _01Z00_02IB07070110110_0D1111111_0D1111111_0D1111111_0D0111110_0D0011100_0D0001000_0D_04
 _01Z00_02AA_1B0bI _14B LEDs_04
 _01Z00_02E.TUA_04
@@ -576,6 +576,8 @@ foreach (var file in sign.Read(new ReadMemoryConfiguration()))
 }
 ```
 
+- The size of a text includes its position and mode, so it is 4 more than the `size` of the `SignText` that NogginSign
+  allocated.
 - If a text has several sections, `Position` and `Mode` are for the first one. The codes for the others are in `Text`.
 - A label that doesn't exist gives the same reply as an empty text or string. The memory configuration shows which
   labels exist.
@@ -651,6 +653,8 @@ Colours, using `SignMarkup`:
 - It answers at every address, so it seems to ignore them.
 - A priority message with sections, colours and underscores reads back the same as it was sent.
 - A string reads back correctly, before and after its value is changed.
+- The position and mode count towards the size of a text. If a text is too long for its space, the sign reports an illegal
+  command and leaves the text empty.
 - After `AllocateMemory` and `SetRunSequence`, the sign reports the text and the run sequence as locked (`L`), although
   NogginSign sends them as unlocked (`U`). We don't know why.
 

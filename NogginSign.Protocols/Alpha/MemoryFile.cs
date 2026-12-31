@@ -42,7 +42,8 @@ public class MemoryFile
 	public bool Locked { get; }
 
 	/// <summary>
-	/// The bytes allocated. For a picture this is the height x 256, plus the width, in pixels.
+	/// The bytes allocated. For a text this includes its position and mode, so it is more than <see cref="SizedSignFile.Size"/>.
+	/// For a picture this is the height x 256, plus the width, in pixels.
 	/// </summary>
 	public int Size { get; }
 

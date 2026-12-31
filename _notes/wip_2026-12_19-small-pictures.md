@@ -119,10 +119,11 @@ To decide:
 - 2026-12-31 — Added a picture example to the README, and one with a heart between words to `docs/protocol.md`. The user saw the heart correctly on the TeleCaster.
 - 2026-12-31 — Tried the 22 built-in symbols in `Characters`. None show on the TeleCaster, and the manual only lists them for other signs, so the docs now say so.
 - 2026-12-31 — Added `Emoji`, with 44 drawings 7 pixels high. All of them were stored correctly on the TeleCaster. The user hasn't said yet whether any need redrawing.
+- 2026-12-31 — Fixed a bug from before this branch: `AllocateMemory` didn't leave room for a text's position and mode, so the sign rejected stored texts that filled their space. It now reserves 4 more bytes for each text, because special modes use one more byte than the others.
 
 ---
 
 ## TODO / Up Next
 
 - [ ] Open a pull request.
-- [ ] Before the next NuGet release, mention pictures and the `Size` change in the release notes.
+- [ ] Before the next NuGet release, mention pictures, emojis, the `Size` change and the fix for long texts in the release notes.
