@@ -60,7 +60,7 @@ Turn on "Two lines" to type a top line and a bottom line, each with its own colo
 
 ## Command line tool
 
-`NogginSign.Cli` sends test messages to a sign. It needs the .NET 10 SDK. Run it from the root of
+`NogginSign.Cli` sends test messages to a sign and reads what is on it. It needs the .NET 10 SDK. Run it from the root of
 this repository:
 
 ```
@@ -75,6 +75,9 @@ dotnet run --project NogginSign.Cli -- clear-memory --port COM6
 dotnet run --project NogginSign.Cli -- clock --port COM6
 dotnet run --project NogginSign.Cli -- string-setup "Temperature: {}" --port COM6
 dotnet run --project NogginSign.Cli -- string-update 21 --port COM6
+dotnet run --project NogginSign.Cli -- info --port COM6
+dotnet run --project NogginSign.Cli -- read-text A --port COM6
+dotnet run --project NogginSign.Cli -- read-string 1 --port COM6
 ```
 
 `ports` lists the serial ports, `send` shows a message and `clear` removes it. Add `--bottom` to `send` to
@@ -86,6 +89,10 @@ stored on the sign, without asking first.
 
 `string-setup` and `string-update` try out [strings](#strings). `string-setup` also erases all the
 messages stored on the sign.
+
+`info` shows the sign's firmware, settings, memory and stored files. `read-text` and `read-string` show one
+of those files. Use `read-text 0` for the message from `send`. Control codes are shown the way they are
+sent, such as `_1C1` for red.
 
 Add `--dry-run` to any command except `ports` to see the packet without sending it, which doesn't
 need a port. Use `--help` to see all the options.
@@ -164,6 +171,22 @@ sign.Send(new SignText($"{ClockCodes.TIME} {ClockCodes.Date(DateFormat.DayMonthY
 
 According to the Python library, the sign doesn't move on to the next date by itself, so set the date
 each day.
+
+## Read from the sign
+
+`Read` asks the sign what is on it and how it is set up:
+
+```csharp
+SignText message = sign.Read(new ReadText(priority: true));
+SignText text = sign.Read(new ReadText("A"));
+SignString value = sign.Read(new ReadString("1"));
+SignInfo info = sign.Read(new ReadSignInfo());
+```
+
+Connect only one sign when you read. If it doesn't reply properly, you get a `NogginSignReplyException`.
+
+The [protocol notes](docs/protocol.md#read-from-the-sign) list everything you can read. Not every sign supports all
+of it.
 
 ## Differences from the Python library
 

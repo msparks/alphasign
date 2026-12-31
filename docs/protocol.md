@@ -15,6 +15,7 @@ online. They cover what NogginSign uses, not the whole protocol. See [Sources](#
 - [Values that change](#values-that-change)
 - [Clock](#clock)
 - [Beep, reset and clear](#beep-reset-and-clear)
+- [Read from the sign](#read-from-the-sign)
 - [Commands NogginSign doesn't have](#commands-nogginsign-doesnt-have)
 - [Things to watch out for](#things-to-watch-out-for)
 - [What we have checked on a real sign](#what-we-have-checked-on-a-real-sign)
@@ -55,7 +56,7 @@ NogginSign always uses type `Z` and address `00`, so every sign on the cable get
 | `A` | Write a text | `SignText` |
 | `G` | Write a string | `SignString` |
 | `E` | Special functions, such as the clock and memory | `AllocateMemory`, `SetTime`, `Beep` and others |
-| `B`, `H`, `F` | Read a text, a string or a special function | Not supported |
+| `B`, `H`, `F` | Read a text, a string or a special function | `ReadText`, `ReadString`, `ReadTime` and [others](#read-from-the-sign) |
 | `I`, `K`, `M` | Write a picture (small, RGB or large) | Not supported |
 
 ### Control codes
@@ -403,6 +404,87 @@ _01Z00_02E$_04
 - **Soft reset** restarts the sign and keeps its messages.
 - **Clear memory** erases every message. `Sign` waits a second afterwards to let the sign finish.
 
+## Read from the sign
+
+`Read` asks the sign for something and waits for its reply:
+
+```csharp
+SignText text = sign.Read(new ReadText("A"));
+```
+
+```text
+_01Z00_02BA_04
+```
+
+That is the request in the 3-byte format, to match the other examples. `Read` really sends it in the 1-byte
+format, for the reason below.
+
+| Request | Command | Result |
+|---|---|---|
+| `ReadText` | `B` and a label | `SignText`. Label `0` is the priority message. |
+| `ReadString` | `H` and a label | `SignString` |
+| `ReadMemoryConfiguration` | `F$` | A list of `MemoryFile`, with each label, type and size |
+| `ReadRunSequence` | `F.` | `RunSequence` |
+| `ReadTime` | `F` and a space | `TimeSpan` |
+| `ReadDate` | `F;` | `DateTime?`, which is null if the date was never set |
+| `ReadDayOfWeek` | `F&` | `DayOfWeek` |
+| `ReadTimeFormat` | `F'` | `TimeFormat` |
+| `ReadSpeakerEnabled` | `F!` | `bool` |
+| `ReadSignInfo` | `F"` | `SignInfo`, with the firmware, clock, speaker and memory |
+| `ReadMemoryPool` | `F#` | `MemoryPool` |
+| `ReadSerialErrors` | `F*` | `SerialErrors`. Reading them also resets them. |
+| `ReadDimensions` | `FU1` | `SignDimensions`, or null if the sign doesn't support this |
+| `ReadFirmwareVersions` | `Fv` | A list of versions, or null if the sign doesn't support this |
+| `ReadSignIdentity` | `F-` | `SignIdentity`, with the type and address. This also resets the serial errors. |
+
+Connect only one sign when you read. If there is no reply, or it is incomplete or has the wrong checksum, `Read`
+throws a `NogginSignReplyException`.
+
+### Replies
+
+A reply uses the command code for writing, so it looks like the command that would set the same value. Asking for
+the day of the week, `F&`, on a Friday returns this:
+
+```text
+<NUL x 20><SOH>000<STX>E&6<ETX>00A6<EOT>
+```
+
+`00A6` is a checksum. It is the sum of every byte from `STX` to `ETX`, including both, as four hex digits.
+
+The sign we tried replies in the format of the request. In the 3-byte format, an underscore in a message could be
+mistaken for the start of a control code, so `Read` uses the 1-byte format.
+
+### Copy what is on a sign
+
+You can send back what you read. A reply doesn't include the size of a text or string, so get that from the memory
+configuration:
+
+```csharp
+foreach (var file in sign.Read(new ReadMemoryConfiguration()))
+{
+    if (file.Type == MemoryFileType.Text)
+    {
+        var text = sign.Read(new ReadText(file.Label));
+        Console.WriteLine($"{file.Label}: {text.Text} ({file.Size} bytes)");
+    }
+}
+```
+
+- If a text has several sections, `Position` and `Mode` are for the first one. The codes for the others are in `Text`.
+- A label that doesn't exist gives the same reply as an empty text or string. The memory configuration shows which
+  labels exist.
+- Characters that aren't ASCII are read correctly, but `Send` changes them to `?`.
+
+### Without a sign
+
+`FakeSign` gives the replies you put in its queue:
+
+```csharp
+var fake = new FakeSign();
+fake.Replies.Enqueue(Encoding.ASCII.GetBytes("\u0001000\u0002E&6\u000300A6\u0004"));
+var day = fake.Read(new ReadDayOfWeek()); // Friday
+```
+
 ## Commands NogginSign doesn't have
 
 `ISignCommand` only needs a `ToString` that returns the packet, so you can add your own. The speaker is off by
@@ -423,13 +505,14 @@ _01Z00_02E!00_04
 
 Use `_` and two hex digits for control codes. To turn the speaker off, send `FF` instead of `00`.
 
-The manual also covers pictures, reading from the sign, showing texts at set times, dimming, counters and
-checksums.
+The manual also covers pictures, showing texts at set times, dimming, counters and sending checksums.
 
 ## Things to watch out for
 
-- **Underscores:** the sign treats `_` as the start of a control code, and NogginSign doesn't change the ones in
-  your text. `_5F` should show an underscore, but we haven't tried it.
+- **Reading back too soon:** the sign can take a moment to report a new value, and gives the old one until then. On
+  a TeleCaster it was up to 1.4 seconds for the time, and half a second for the date and the day of the week.
+- **Underscores:** the sign treats `_` as the start of a control code, so NogginSign sends the ones in your text as
+  `_5F`. Do the same if you write your own `ISignCommand`, because a plain `_` can lose the whole message.
 - **Accents and symbols:** `Sign` sends plain ASCII, so characters such as `é` and `£` arrive as `?`.
 - **New lines:** use `PacketConstants.CR`. `PacketConstants.NEWLINE` is hex 0A, which the manual gives no
   meaning to.
@@ -439,11 +522,25 @@ checksums.
 
 ## What we have checked on a real sign
 
-The examples in [Several sections in one message](#several-sections-in-one-message) are based on tests on an
-Aspect TeleCaster, a two-line sign, at 38400 baud:
+We used an Aspect TeleCaster, a two-line sign with firmware XDF 4.31, at 38400 baud.
+
+[Several sections in one message](#several-sections-in-one-message):
 
 - Top and bottom lines show together.
 - Sections with the same position take turns, and the other line stays as it is.
+
+[Reading from the sign](#read-from-the-sign):
+
+- Every request works except the three below.
+- `FU1` and `Fv` reply with `*** NOT SUPPORTED ***`.
+- `F-` gets no reply, so `ReadSignIdentity` only follows the manual.
+- The sign answers to type codes `b`, which is a 4160C in the manual, and `2`, for two-line signs. It also answers to
+  `A`, which isn't in the manual, and to the codes for all signs: `Z`, `?` and `!`.
+- It answers at every address, so it seems to ignore them.
+- A priority message with sections, colours and underscores reads back the same as it was sent.
+- A string reads back correctly, before and after its value is changed.
+- After `AllocateMemory` and `SetRunSequence`, the sign reports the text and the run sequence as locked (`L`), although
+  NogginSign sends them as unlocked (`U`). We don't know why.
 
 The rest comes from the manual and the Python library. The packets shown are what NogginSign sends, but that
 doesn't mean every sign supports them. Please add to this list when you try something.

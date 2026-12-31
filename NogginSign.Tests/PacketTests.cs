@@ -33,6 +33,24 @@ public class PacketTests
     }
 
     [Theory]
+    [InlineData("a_b", "a_5Fb")]
+    [InlineData("_1B", "_5F1B")] // Not an escape character
+    [InlineData("__", "_5F_5F")]
+    public void Underscores_are_escaped(string text, string expected)
+    {
+        Assert.Equal($"_01Z00_02AA_1B0b{expected}_04", new SignText(text, mode: Mode.NormalHold).ToString());
+        Assert.Equal($"_01Z00_02G1{expected}_04", new SignString(text).ToString());
+    }
+
+    [Fact]
+    public void Underscores_are_kept_in_the_one_byte_format()
+    {
+        var packet = new Packet("Aa_1Bb\u001B").ToString();
+
+        Assert.Equal("\0\0\0\0\0\u0001Z00\u0002Aa_1Bb\u001B\u0004", Packet.ToOneByteFormat(packet));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     public void Priority_text_without_a_message_has_no_mode(string text)

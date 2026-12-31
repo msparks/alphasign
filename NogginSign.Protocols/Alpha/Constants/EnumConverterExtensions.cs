@@ -72,4 +72,35 @@ internal static class EnumConverterExtensions
 			_ => throw new ArgumentException("Not a valid Mode")
 		};
 	}
+
+	/// <summary>
+	/// Finds the position with this code
+	/// </summary>
+	internal static bool TryGetPosition(string code, out Position position)
+	{
+		return TryGetValue(code, ToCode, out position);
+	}
+
+	/// <summary>
+	/// Finds the mode with this code. Some graphics share a code, and this gives the first of them.
+	/// </summary>
+	internal static bool TryGetMode(string code, out Mode mode)
+	{
+		return TryGetValue(code, ToCode, out mode);
+	}
+
+	private static bool TryGetValue<T>(string code, Func<T, string> toCode, out T result) where T : Enum
+	{
+		foreach (T value in Enum.GetValues(typeof(T)))
+		{
+			if (toCode(value) == code)
+			{
+				result = value;
+				return true;
+			}
+		}
+
+		result = default;
+		return false;
+	}
 }

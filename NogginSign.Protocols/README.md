@@ -25,11 +25,12 @@ anything.
 - Stored texts and strings, so you can change a value without sending the whole message again
 - Setting the sign's clock, and showing the time and date
 - Beep, reset and clear memory
+- Reading stored texts and strings, settings, and details such as the firmware and memory
 
-It can't read from the sign, send pictures or connect to a sign directly by USB. A USB to RS232 adapter works,
+It can't send pictures or connect to a sign directly by USB. A USB to RS232 adapter works,
 because it is a serial port.
 
-Messages with several sections have been tested on an Aspect TeleCaster. The other features follow the protocol manual
+Messages with several sections, setting the clock and most of the reading have been tested on an Aspect TeleCaster. The other features follow the protocol manual
 and the original Python library, and not every sign supports all of them.
 
 ## More information
