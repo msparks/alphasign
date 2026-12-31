@@ -40,20 +40,20 @@ Options for send:
 Options for everything except ports:
   --dry-run                    Show the packet without sending it. No port is needed.";
 
-var colours = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+var colors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 {
-	["red"] = Colours.RED,
-	["green"] = Colours.GREEN,
-	["amber"] = Colours.AMBER,
-	["dimred"] = Colours.DIM_RED,
-	["dimgreen"] = Colours.DIM_GREEN,
-	["brown"] = Colours.BROWN,
-	["orange"] = Colours.ORANGE,
-	["yellow"] = Colours.YELLOW,
-	["rainbow1"] = Colours.RAINBOW_1,
-	["rainbow2"] = Colours.RAINBOW_2,
-	["mix"] = Colours.COLOR_MIX,
-	["auto"] = Colours.AUTOCOLOR,
+	["red"] = Colors.RED,
+	["green"] = Colors.GREEN,
+	["amber"] = Colors.AMBER,
+	["dimred"] = Colors.DIM_RED,
+	["dimgreen"] = Colors.DIM_GREEN,
+	["brown"] = Colors.BROWN,
+	["orange"] = Colors.ORANGE,
+	["yellow"] = Colors.YELLOW,
+	["rainbow1"] = Colors.RAINBOW_1,
+	["rainbow2"] = Colors.RAINBOW_2,
+	["mix"] = Colors.COLOR_MIX,
+	["auto"] = Colors.AUTOCOLOR,
 };
 
 try
@@ -175,10 +175,10 @@ SignText CreateMessage(string text, Dictionary<string, string> options)
 	var position = options.TryGetValue("--position", out var positionName) ? ParseName<Position>(positionName) : Position.Fill;
 	var mode = options.TryGetValue("--mode", out var modeName) ? ParseName<Mode>(modeName) : hasBottom ? Mode.NormalHold : Mode.NormalAutoMode;
 
-	var colour = "";
-	if (options.TryGetValue("--colour", out var colourName) && !colours.TryGetValue(colourName, out colour))
+	var color = "";
+	if (options.TryGetValue("--colour", out var colorName) && !colors.TryGetValue(colorName, out color))
 	{
-		throw new ArgumentException($"Unknown colour '{colourName}'. Use one of: {string.Join(", ", colours.Keys)}");
+		throw new ArgumentException($"Unknown colour '{colorName}'. Use one of: {string.Join(", ", colors.Keys)}");
 	}
 
 	if (hasBottom)
@@ -186,12 +186,12 @@ SignText CreateMessage(string text, Dictionary<string, string> options)
 		return SignText.FromSections(new[]
 		{
 			// Without a pause here, the bottom line appears straight after the top line
-			new TextSection(Speeds.NO_HOLD + colour + text, Position.TopLine, mode),
-			new TextSection(colour + bottomText, Position.BottomLine, mode)
+			new TextSection(Speeds.NO_HOLD + color + text, Position.TopLine, mode),
+			new TextSection(color + bottomText, Position.BottomLine, mode)
 		}, priority: true);
 	}
 
-	return new SignText(colour + text, position: position, mode: mode, priority: true);
+	return new SignText(color + text, position: position, mode: mode, priority: true);
 }
 
 Task SendSimple(ISignCommand command)

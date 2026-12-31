@@ -62,9 +62,9 @@ public sealed partial class MainWindow : Window
 		BottomMode.ItemsSource = modes;
 		BottomMode.SelectedItem = modes.First(m => m.Value == Mode.NormalHold);
 
-		var colours = new[] { SignColour.None, SignColour.All }.Concat(SignColour.Named).ToList();
-		SetUpLine(TopLine, TopColour, colours);
-		SetUpLine(BottomLine, BottomColour, colours);
+		var colors = new[] { SignColor.None, SignColor.All }.Concat(SignColor.Named).ToList();
+		SetUpLine(TopLine, TopColor, colors);
+		SetUpLine(BottomLine, BottomColor, colors);
 		TopLine.Text = "What would you like to say";
 		ShowLines();
 
@@ -76,13 +76,13 @@ public sealed partial class MainWindow : Window
 		Closed += (sender, e) => _sign?.Dispose();
 	}
 
-	private void SetUpLine(SignLine line, ComboBox colourBox, List<SignColour> colours)
+	private void SetUpLine(SignLine line, ComboBox colorBox, List<SignColor> colors)
 	{
-		colourBox.ItemsSource = colours;
-		colourBox.SelectedItem = SignColour.None;
-		colourBox.SelectionChanged += (sender, e) =>
+		colorBox.ItemsSource = colors;
+		colorBox.SelectedItem = SignColor.None;
+		colorBox.SelectionChanged += (sender, e) =>
 		{
-			line.Colour = colourBox.SelectedItem as SignColour;
+			line.Color = colorBox.SelectedItem as SignColor;
 			UpdateControls();
 		};
 
@@ -275,13 +275,13 @@ public sealed partial class MainWindow : Window
 		var bottomVisibility = IsTwoLines ? Visibility.Visible : Visibility.Collapsed;
 		BottomLine.Visibility = bottomVisibility;
 		LineDivider.Visibility = bottomVisibility;
-		BottomColour.Visibility = bottomVisibility;
+		BottomColor.Visibility = bottomVisibility;
 		BottomMode.Visibility = bottomVisibility;
 		BottomRow.Height = new GridLength(IsTwoLines ? 1 : 0, GridUnitType.Star);
 
 		// The lines set the position
 		TextPosition.Visibility = IsTwoLines ? Visibility.Collapsed : Visibility.Visible;
-		TopColour.Header = IsTwoLines ? "Top colour" : "Colour";
+		TopColor.Header = IsTwoLines ? "Top colour" : "Colour";
 		TopMode.Header = IsTwoLines ? "Top mode" : "Mode";
 
 		if (IsTwoLines)

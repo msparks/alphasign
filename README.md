@@ -97,6 +97,41 @@ sent, such as `_1C1` for red.
 Add `--dry-run` to any command except `ports` to see the packet without sending it, which doesn't
 need a port. Use `--help` to see all the options.
 
+## Colours
+
+Use `SignMarkup` to colour parts of a message with tags:
+
+```csharp
+var markup = new SignMarkup(defaultColor: Colors.GREEN);
+var text = markup.Convert("Hello <color value=\"red\">big</color> world");
+sign.Send(new SignText(text, priority: true));
+```
+
+The value is six hex digits, such as `FF8800`, or one of these names: `red`, `green`, `amber`, `dimred`,
+`dimgreen`, `brown`, `orange`, `yellow`, `rainbow1`, `rainbow2`, `mix` or `auto`. Not every sign has every
+colour. The manual lists hex colours as Alpha 3.0 only, and other signs may show the digits as text. An Aspect
+TeleCaster does, so use a name if you aren't sure.
+
+- Tags can be nested. Closing one goes back to the colour around it, or to the default colour if there isn't one.
+- The end of a line closes any tags that are still open.
+- The default colour isn't added to text before the first tag. It is `Colors.AUTOCOLOR` if you don't choose one.
+- Tags with mistakes in them are left in the message, so you can see them on the sign.
+- To show a tag as text, use `&lt;`, `&gt;` and `&amp;` for `<`, `>` and `&`.
+
+For messages with [several sections](#two-lines), convert them together, so that a colour doesn't carry on into
+the next one:
+
+```csharp
+var sections = markup.ConvertSections(new[]
+{
+    new TextSection("<color value='red'>Hello</color>", Position.TopLine, Mode.NormalHold),
+    new TextSection("World", Position.BottomLine, Mode.NormalHold)
+});
+sign.Send(SignText.FromSections(sections, priority: true));
+```
+
+You can also put the codes from `Colors` straight into a message, as the next example does.
+
 ## Two lines
 
 If your sign is tall enough, one message can show a top line and a bottom line at the same time. Each
@@ -105,8 +140,8 @@ section has its own position and mode:
 ```csharp
 sign.Send(SignText.FromSections(new[]
 {
-    new TextSection($"{Speeds.NO_HOLD}{Colours.RED}Hello", Position.TopLine, Mode.NormalHold),
-    new TextSection($"{Colours.GREEN}World", Position.BottomLine, Mode.NormalHold)
+    new TextSection($"{Speeds.NO_HOLD}{Colors.RED}Hello", Position.TopLine, Mode.NormalHold),
+    new TextSection($"{Colors.GREEN}World", Position.BottomLine, Mode.NormalHold)
 }, priority: true));
 ```
 

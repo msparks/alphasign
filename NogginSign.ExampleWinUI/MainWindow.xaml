@@ -5,7 +5,7 @@
 		Title="NogginSign Writer">
 	<Grid x:Name="Root" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 		<Grid.Resources>
-			<DataTemplate x:Key="ColourTemplate" x:DataType="local:SignColour">
+			<DataTemplate x:Key="ColorTemplate" x:DataType="local:SignColor">
 				<StackPanel Orientation="Horizontal" Spacing="10">
 					<Ellipse Width="14" Height="14" VerticalAlignment="Center" Fill="{x:Bind Brush}"
 							 Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}" StrokeThickness="1" />
@@ -66,7 +66,7 @@
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
 						</Grid.RowDefinitions>
-						<ComboBox x:Name="TopColour" Header="Colour" ItemTemplate="{StaticResource ColourTemplate}"
+						<ComboBox x:Name="TopColor" Header="Colour" ItemTemplate="{StaticResource ColorTemplate}"
 								  HorizontalAlignment="Stretch" />
 						<ComboBox x:Name="TopMode" Grid.Column="1" Header="Mode" DisplayMemberPath="Name"
 								  HorizontalAlignment="Stretch" />
@@ -75,7 +75,7 @@
 						<ToggleSwitch x:Name="TwoLinesSwitch" Grid.Column="3" Header="Two lines" MinWidth="0"
 									  Toggled="OnTwoLinesToggled" />
 
-						<ComboBox x:Name="BottomColour" Grid.Row="1" Header="Bottom colour" ItemTemplate="{StaticResource ColourTemplate}"
+						<ComboBox x:Name="BottomColor" Grid.Row="1" Header="Bottom colour" ItemTemplate="{StaticResource ColorTemplate}"
 								  HorizontalAlignment="Stretch" Margin="0,12,0,0" Visibility="Collapsed" />
 						<ComboBox x:Name="BottomMode" Grid.Row="1" Grid.Column="1" Header="Bottom mode" DisplayMemberPath="Name"
 								  HorizontalAlignment="Stretch" Margin="0,12,0,0" Visibility="Collapsed" />

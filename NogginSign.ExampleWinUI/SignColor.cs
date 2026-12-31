@@ -10,40 +10,40 @@ namespace NogginSign.ExampleWinUI;
 /// <summary>
 /// A colour the sign can use, and roughly what it looks like on screen
 /// </summary>
-public class SignColour
+public class SignColor
 {
 	private static readonly uint[] Rainbow = { 0xFF3B30, 0xFFB000, 0xFFE600, 0x3CE04A };
 
 	/// <summary>
 	/// The sign chooses the colour, so preview it as plain white
 	/// </summary>
-	public static SignColour None { get; } = new SignColour("None", "", 0xF2F2F2);
+	public static SignColor None { get; } = new SignColor("None", "", 0xF2F2F2);
 
 	/// <summary>
 	/// Sends the name of each colour in that colour, instead of the message
 	/// </summary>
-	public static SignColour All { get; } = new SignColour("All colours", "", Rainbow);
+	public static SignColor All { get; } = new SignColor("All colours", "", Rainbow);
 
-	public static IReadOnlyList<SignColour> Named { get; } = new[]
+	public static IReadOnlyList<SignColor> Named { get; } = new[]
 	{
-		new SignColour("Red", Colours.RED, 0xFF3B30),
-		new SignColour("Green", Colours.GREEN, 0x3CE04A),
-		new SignColour("Amber", Colours.AMBER, 0xFFB000),
-		new SignColour("Dim red", Colours.DIM_RED, 0xA82A22),
-		new SignColour("Dim green", Colours.DIM_GREEN, 0x258A2E),
-		new SignColour("Brown", Colours.BROWN, 0xA8682C),
-		new SignColour("Orange", Colours.ORANGE, 0xFF7A1A),
-		new SignColour("Yellow", Colours.YELLOW, 0xFFE600),
-		new SignColour("Rainbow 1", Colours.RAINBOW_1, Rainbow),
-		new SignColour("Rainbow 2", Colours.RAINBOW_2, Rainbow),
-		new SignColour("Mix", Colours.COLOR_MIX, Rainbow),
-		new SignColour("Auto", Colours.AUTOCOLOR, Rainbow),
+		new SignColor("Red", Colors.RED, 0xFF3B30),
+		new SignColor("Green", Colors.GREEN, 0x3CE04A),
+		new SignColor("Amber", Colors.AMBER, 0xFFB000),
+		new SignColor("Dim red", Colors.DIM_RED, 0xA82A22),
+		new SignColor("Dim green", Colors.DIM_GREEN, 0x258A2E),
+		new SignColor("Brown", Colors.BROWN, 0xA8682C),
+		new SignColor("Orange", Colors.ORANGE, 0xFF7A1A),
+		new SignColor("Yellow", Colors.YELLOW, 0xFFE600),
+		new SignColor("Rainbow 1", Colors.RAINBOW_1, Rainbow),
+		new SignColor("Rainbow 2", Colors.RAINBOW_2, Rainbow),
+		new SignColor("Mix", Colors.COLOR_MIX, Rainbow),
+		new SignColor("Auto", Colors.AUTOCOLOR, Rainbow),
 	};
 
 	/// <param name="name">The name to show</param>
 	/// <param name="code">The code that changes the sign to this colour</param>
 	/// <param name="rgbs">The colour as 0xRRGGBB. More than one makes a gradient.</param>
-	public SignColour(string name, string code, params uint[] rgbs)
+	public SignColor(string name, string code, params uint[] rgbs)
 	{
 		Name = name;
 		Code = code;

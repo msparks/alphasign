@@ -12,7 +12,7 @@ using NogginSign.Protocols.Alpha.Constants;
 
 using var sign = new Sign("COM6");
 sign.Connect();
-sign.Send(new SignText($"{Colours.RED}Hello", priority: true));
+sign.Send(new SignText($"{Colors.RED}Hello", priority: true));
 ```
 
 To see what would be sent without a sign, use `new FakeSign()`. Its `Send` returns the packet and doesn't send
@@ -21,6 +21,7 @@ anything.
 ## What it supports
 
 - Messages with colours, fonts, speeds, modes and positions
+- Colour tags, such as `<color value="red">Hello</color>`, using `SignMarkup`
 - Several sections in one message, such as a top and a bottom line
 - Stored texts and strings, so you can change a value without sending the whole message again
 - Setting the sign's clock, and showing the time and date

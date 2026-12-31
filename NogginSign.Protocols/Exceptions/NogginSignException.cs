@@ -9,11 +9,11 @@ public abstract class NogginSignException : Exception
 	public NogginSignException(string msg, Exception ex) : base(msg, ex) { }
 }
 
-public class SignColourException : NogginSignException
+public class SignColorException : NogginSignException
 {
-	public SignColourException() : base() { }
+	public SignColorException() : base() { }
 
-	public SignColourException(string msg) : base(msg) { }
+	public SignColorException(string msg) : base(msg) { }
 }
 
 public class NogginSignConnectionException : NogginSignException

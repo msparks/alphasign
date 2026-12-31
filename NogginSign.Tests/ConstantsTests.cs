@@ -14,20 +14,20 @@ namespace NogginSign.Tests;
 /// </summary>
 public class ConstantsTests
 {
-    private static readonly Dictionary<string, string> ExpectedColours = new Dictionary<string, string>
+    private static readonly Dictionary<string, string> ExpectedColors = new Dictionary<string, string>
     {
-        [nameof(Colours.RED)] = "1C 31",
-        [nameof(Colours.GREEN)] = "1C 32",
-        [nameof(Colours.AMBER)] = "1C 33",
-        [nameof(Colours.DIM_RED)] = "1C 34",
-        [nameof(Colours.DIM_GREEN)] = "1C 35",
-        [nameof(Colours.BROWN)] = "1C 36",
-        [nameof(Colours.ORANGE)] = "1C 37",
-        [nameof(Colours.YELLOW)] = "1C 38",
-        [nameof(Colours.RAINBOW_1)] = "1C 39",
-        [nameof(Colours.RAINBOW_2)] = "1C 41",
-        [nameof(Colours.COLOR_MIX)] = "1C 42",
-        [nameof(Colours.AUTOCOLOR)] = "1C 43",
+        [nameof(Colors.RED)] = "1C 31",
+        [nameof(Colors.GREEN)] = "1C 32",
+        [nameof(Colors.AMBER)] = "1C 33",
+        [nameof(Colors.DIM_RED)] = "1C 34",
+        [nameof(Colors.DIM_GREEN)] = "1C 35",
+        [nameof(Colors.BROWN)] = "1C 36",
+        [nameof(Colors.ORANGE)] = "1C 37",
+        [nameof(Colors.YELLOW)] = "1C 38",
+        [nameof(Colors.RAINBOW_1)] = "1C 39",
+        [nameof(Colors.RAINBOW_2)] = "1C 41",
+        [nameof(Colors.COLOR_MIX)] = "1C 42",
+        [nameof(Colors.AUTOCOLOR)] = "1C 43",
     };
 
     private static readonly Dictionary<string, string> ExpectedCharsets = new Dictionary<string, string>
@@ -73,9 +73,9 @@ public class ConstantsTests
     };
 
     [Fact]
-    public void Colours_match_python_library()
+    public void Colors_match_python_library()
     {
-        Assert.Equal(ExpectedColours, GetConstants(typeof(Colours)));
+        Assert.Equal(ExpectedColors, GetConstants(typeof(Colors)));
     }
 
     [Fact]
@@ -106,19 +106,19 @@ public class ConstantsTests
     }
 
     [Fact]
-    public void Rgb_colours_start_with_the_colour_control_code()
+    public void Rgb_colors_start_with_the_color_control_code()
     {
-        Assert.Equal("1C 5A 43 43 36 36 46 46", ToHex(Colours.Rgb("CC66FF")));
-        Assert.Equal("1C 59 43 43 36 36 46 46", ToHex(Colours.ShadowRgb("CC66FF")));
+        Assert.Equal("1C 5A 43 43 36 36 46 46", ToHex(Colors.Rgb("CC66FF")));
+        Assert.Equal("1C 59 43 43 36 36 46 46", ToHex(Colors.ShadowRgb("CC66FF")));
     }
 
     [Theory]
     [InlineData("CC66FF")]
     [InlineData("cc66ff")]
-    public void Rgb_colours_can_start_with_a_hash(string rgb)
+    public void Rgb_colors_can_start_with_a_hash(string rgb)
     {
-        Assert.Equal(Colours.Rgb(rgb), Colours.Rgb("#" + rgb));
-        Assert.Equal(Colours.ShadowRgb(rgb), Colours.ShadowRgb("#" + rgb));
+        Assert.Equal(Colors.Rgb(rgb), Colors.Rgb("#" + rgb));
+        Assert.Equal(Colors.ShadowRgb(rgb), Colors.ShadowRgb("#" + rgb));
     }
 
     [Theory]
@@ -132,10 +132,10 @@ public class ConstantsTests
     [InlineData("CC66FF\n")]
     [InlineData(" CC66FF")]
     [InlineData("red")]
-    public void Invalid_rgb_colours_are_rejected(string rgb)
+    public void Invalid_rgb_colors_are_rejected(string rgb)
     {
-        Assert.Throws<SignColourException>(() => Colours.Rgb(rgb));
-        Assert.Throws<SignColourException>(() => Colours.ShadowRgb(rgb));
+        Assert.Throws<SignColorException>(() => Colors.Rgb(rgb));
+        Assert.Throws<SignColorException>(() => Colors.ShadowRgb(rgb));
     }
 
     private static Dictionary<string, string> GetConstants(System.Type type)

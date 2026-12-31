@@ -18,7 +18,7 @@ public class PacketTests
     }
 
     [Theory]
-    [InlineData(Colours.RED, "_1C1")]
+    [InlineData(Colors.RED, "_1C1")]
     [InlineData(Charsets.WIDE_ON, "_1D01")]
     [InlineData(Charsets.FLASH_ON, "_071")]
     [InlineData(Speeds.SPEED_5, "_19")]

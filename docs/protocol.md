@@ -243,7 +243,7 @@ _01Z00_02A0_1B0gHello_1B0cWorld_04
 These are codes inside the text. They change everything after them:
 
 ```csharp
-var text = $"{Colours.RED}Red {Colours.GREEN}green {Charsets.WIDE_ON}wide{Charsets.WIDE_OFF} {Characters.HEART}";
+var text = $"{Colors.RED}Red {Colors.GREEN}green {Charsets.WIDE_ON}wide{Charsets.WIDE_OFF} {Characters.HEART}";
 sign.Send(new SignText(text, mode: Mode.NormalHold, priority: true));
 ```
 
@@ -253,7 +253,7 @@ _01Z00_02A0_1B0b_1C1Red _1C2green _1D01wide_1D00 _08l_04
 
 | Codes | Class | What they do |
 |---|---|---|
-| `_1C` and a character | `Colours` | Colour. `Colours.Rgb("FF8800")` is Alpha 3.0 only. |
+| `_1C` and a character | `Colors` | Colour. `Colors.Rgb("FF8800")` is Alpha 3.0 only, and other signs may show the digits as text. |
 | `_1A` and a character | `Charsets` | Font, such as `SEVEN_HIGH_STD` |
 | `_1D`, a character, then `1` or `0` | `Charsets` | Turns a style on or off, such as `WIDE_ON` |
 | `_1E` and `0` or `1` | `Charsets` | `PROPORTIONAL` or `FIXED_WIDTH` characters |
@@ -266,10 +266,22 @@ _01Z00_02A0_1B0b_1C1Red _1C2green _1D01wide_1D00 _08l_04
 
 Not every sign has every colour, font and style.
 
+`SignMarkup` turns tags into colour codes. The sign has no code for going back to the previous colour, so it sends
+that colour again when a tag is closed:
+
+```csharp
+var markup = new SignMarkup(defaultColor: Colors.GREEN);
+sign.Send(new SignText(markup.Convert("Hello <color value='red'>big</color> world"), mode: Mode.NormalHold, priority: true));
+```
+
+```text
+_01Z00_02A0_1B0bHello _1C1big_1C2 world_04
+```
+
 This puts two lines in one section. They share a mode, but can have different colours:
 
 ```csharp
-sign.Send(new SignText($"{Colours.RED}Hello{PacketConstants.CR}{Colours.GREEN}World", mode: Mode.NormalHold, priority: true));
+sign.Send(new SignText($"{Colors.RED}Hello{PacketConstants.CR}{Colors.GREEN}World", mode: Mode.NormalHold, priority: true));
 ```
 
 ```text
@@ -527,6 +539,13 @@ We used an Aspect TeleCaster, a two-line sign with firmware XDF 4.31, at 38400 b
 
 - Top and bottom lines show together.
 - Sections with the same position take turns, and the other line stays as it is.
+
+Colours, using `SignMarkup`:
+
+- Red, green and amber work, including nested tags and different colours on the top and bottom lines.
+- Text with no colour code has a colour that keeps changing. `Colors.AUTOCOLOR` goes back to that.
+- `Colors.Rgb` doesn't work. The sign shows the digits as text, so `Colors.Rgb("00FF00")` before `K` shows `00FF00K`.
+  It still stores the code, so the message reads back the same as it was sent.
 
 [Reading from the sign](#read-from-the-sign):
 
