@@ -615,6 +615,7 @@ Colours, using `SignMarkup`:
 - A picture 16 pixels high shows only 8 pixels high with the default font, and full height after
   `Charsets.FULL_HEIGHT_STD`. `Charsets.DOUBLE_HIGH_ON` makes no difference.
 - A priority message can show a stored picture.
+- A picture and text can be side by side.
 
 The rest comes from the manual and the Python library. The packets shown are what NogginSign sends, but that
 doesn't mean every sign supports them. Please add to this list when you try something.

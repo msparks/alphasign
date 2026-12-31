@@ -91,8 +91,8 @@ Based on the suggested approach in the issue:
 To answer on the TeleCaster:
 
 - [x] Do pictures work on this sign, using the 3-byte format we send? Yes.
-- [ ] Which of the eight colours does it show? It only stores red, green and amber. Still to confirm by looking at the sign.
-- [ ] Can a picture and text appear side by side?
+- [x] Which of the eight colours does it show? It only stores red, green and amber. The user saw the face, which uses all three.
+- [x] Can a picture and text appear side by side? Yes, seen by the user.
 - [x] Can a priority message show a stored picture? Yes, seen by the user.
 
 To decide:
@@ -120,5 +120,5 @@ To decide:
 
 ## TODO / Up Next
 
-- [ ] Look at the sign. Text `A` should be the face and `Hi` side by side.
+- [ ] Open a pull request.
 - [ ] Before the next NuGet release, mention pictures and the `Size` change in the release notes.
