@@ -15,7 +15,8 @@ public static class PacketConstants
     public const string BS      = "\x08";  // Backspace
     public const string HT      = "\x09";  // Horizontal tab
     public const string LF      = "\x0A";  // Line Feed
-    public const string NL      = "\x0A";  // New Line
+    // Differs from the Python library on purpose. It uses 0A, but the protocol manual says 0D.
+    public const string NL      = "\x0D";  // New Line
     public const string VT      = "\x0B";  // Vertical Tab
     //public const string #FF     = "\x0C"  # Form Feed
     public const string NP      = "\x0C";  // New Page

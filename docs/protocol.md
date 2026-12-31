@@ -514,11 +514,10 @@ The manual also covers pictures, showing texts at set times, dimming, counters a
 - **Underscores:** the sign treats `_` as the start of a control code, so NogginSign sends the ones in your text as
   `_5F`. Do the same if you write your own `ISignCommand`, because a plain `_` can lose the whole message.
 - **Accents and symbols:** `Sign` sends plain ASCII, so characters such as `é` and `£` arrive as `?`.
-- **New lines:** use `PacketConstants.CR`. `PacketConstants.NEWLINE` is hex 0A, which the manual gives no
-  meaning to.
-- **Counters:** they need a sign with the counter upgrade. `Counters.COUNTER_5` is also wrong: the manual says
-  `"\u0008~"`. Counters use texts `1` to `5` for the messages they show when they reach their target, so on
-  those signs include them when you allocate memory.
+- **New lines:** use `PacketConstants.NEWLINE` or `PacketConstants.CR`, which are both hex 0D. Don't use
+  `PacketConstants.LF` or `\n`, which are hex 0A. The manual gives no meaning to that.
+- **Counters:** they need a sign with the counter upgrade. Counters use texts `1` to `5` for the messages they
+  show when they reach their target, so on those signs include them when you allocate memory.
 
 ## What we have checked on a real sign
 

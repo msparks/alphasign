@@ -25,6 +25,8 @@ public class PacketTests
     [InlineData(Speeds.NO_HOLD, "_09")]
     [InlineData(Characters.HEART, "_08l")]
     [InlineData(Counters.COUNTER_1, "_08z")]
+    [InlineData(Counters.COUNTER_5, "_08~")]
+    [InlineData(PacketConstants.NEWLINE, "_0D")]
     public void Codes_in_text_are_converted(string code, string expected)
     {
         var command = new SignText($"A {code}B", mode: Mode.NormalHold);

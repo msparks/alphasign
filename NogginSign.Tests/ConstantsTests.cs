@@ -8,7 +8,8 @@ using Xunit;
 namespace NogginSign.Tests;
 
 /// <summary>
-/// Checks the exact characters of each constant against the values in the original Python library.
+/// Checks the exact characters of each constant against the values in the original Python library,
+/// or in the protocol manual where the Python library is wrong.
 /// Expected values are in hex so that they don't depend on C# escape sequences.
 /// </summary>
 public class ConstantsTests
@@ -81,6 +82,27 @@ public class ConstantsTests
     public void Charsets_match_python_library()
     {
         Assert.Equal(ExpectedCharsets, GetConstants(typeof(Charsets)));
+    }
+
+    [Theory]
+    [InlineData(Counters.COUNTER_1, "08 7A")]
+    [InlineData(Counters.COUNTER_2, "08 7B")]
+    [InlineData(Counters.COUNTER_3, "08 7C")]
+    [InlineData(Counters.COUNTER_4, "08 7D")]
+    [InlineData(Counters.COUNTER_5, "08 7E")]
+    public void Counters_match_protocol_manual(string counter, string expected)
+    {
+        Assert.Equal(expected, ToHex(counter));
+    }
+
+    [Fact]
+    public void Line_and_page_codes_have_the_expected_values()
+    {
+        Assert.Equal("0D", ToHex(PacketConstants.NL));
+        Assert.Equal("0D", ToHex(PacketConstants.NEWLINE));
+        Assert.Equal("0A", ToHex(PacketConstants.LF));
+        Assert.Equal("0D", ToHex(PacketConstants.CR));
+        Assert.Equal("0C", ToHex(PacketConstants.NEWPAGE));
     }
 
     [Fact]
