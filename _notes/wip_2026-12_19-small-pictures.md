@@ -102,6 +102,7 @@ To decide:
 ### Possible future work (out of scope for this branch)
 
 - Creating a `SignPicture` from a PNG, in a separate project so the library doesn't need an image package
+- A `<picture name="face"/>` tag in `SignMarkup`. The user is thinking about it.
 - Large and RGB pictures, and animations
 - Reading pictures back from a sign. The reply support it needs was added in #18.
 - A picture editor in the example app
@@ -116,6 +117,8 @@ To decide:
 - 2026-12-31 — Sent two pictures to the TeleCaster as raw packets and read them back correctly. This replaced its text `A` and string `1` from the CLI's `string-setup`.
 - 2026-12-31 — Added `SignPicture`, with the pause in `Sign`, unit tests and docs. The CLI's `info` shows a picture's height and width. Sent a 31 x 255 picture (2.2 seconds) and a 16 x 16 face to the TeleCaster with it, and both read back the same.
 - 2026-12-31 — Added a picture example to the README, and one with a heart between words to `docs/protocol.md`. The user saw the heart correctly on the TeleCaster.
+- 2026-12-31 — Tried the 22 built-in symbols in `Characters`. None show on the TeleCaster, and the manual only lists them for other signs, so the docs now say so.
+- 2026-12-31 — Added `Emoji`, with 44 drawings 7 pixels high. All of them were stored correctly on the TeleCaster. The user hasn't said yet whether any need redrawing.
 
 ---
 

@@ -266,7 +266,8 @@ _01Z00_02A0_1B0b_1C1Red _1C2green _1D01wide_1D00 _08l_04
 | `_0C` | `PacketConstants.NP` | New page |
 | `_0D` | `PacketConstants.CR` | New line |
 
-Not every sign has every colour, font and style.
+Not every sign has every colour, font and style. The manual says the symbols in `Characters` only work on BetaBrite 1036,
+AlphaPremiere 9000 and AlphaEclipse signs. On other signs, use a small [picture](#pictures) instead.
 
 `SignMarkup` turns tags into colour codes. The sign has no code for going back to the previous colour, so it sends
 that colour again when a tag is closed:
@@ -430,6 +431,22 @@ _01Z00_02E.TUA_04
 ```
 
 This shows a red heart between "I" and "LEDs".
+
+`Emoji` has some drawings to start with, so you could also make that heart like this:
+
+```csharp
+var heart = new SignPicture(Emoji.HEART, label: "B");
+```
+
+They are all 7 pixels high, to match normal text, and only use red, green and amber:
+
+| Group | Names |
+|---|---|
+| Faces | `SMILE`, `LAUGH`, `WINK`, `COOL`, `HEART_EYES`, `NEUTRAL`, `SURPRISED`, `SAD`, `ANGRY`, `SKULL`, `GHOST`, `ALIEN` |
+| Weather | `SUN`, `MOON`, `CLOUD`, `RAIN`, `LIGHTNING`, `SNOWFLAKE`, `UMBRELLA`, `RAINBOW` |
+| Nature | `FIRE`, `TREE`, `FLOWER`, `CAT`, `FISH` |
+| Objects | `HOUSE`, `CAR`, `ROCKET`, `COFFEE`, `CAKE`, `GIFT`, `BELL`, `TROPHY`, `MUSICAL_NOTE` |
+| Symbols | `HEART`, `STAR`, `THUMBS_UP`, `CHECK_MARK`, `CROSS_MARK`, `WARNING`, `ARROW_UP`, `ARROW_DOWN`, `ARROW_LEFT`, `ARROW_RIGHT` |
 
 - **Memory table:** the size is the height, then the width, as two hex digits each. After it is the number of colours:
   `1000` for one, `2000` for three or `4000` for eight. Set this with the `colors` parameter.
@@ -636,6 +653,10 @@ Colours, using `SignMarkup`:
 - A string reads back correctly, before and after its value is changed.
 - After `AllocateMemory` and `SetRunSequence`, the sign reports the text and the run sequence as locked (`L`), although
   NogginSign sends them as unlocked (`U`). We don't know why.
+
+Symbols:
+
+- None of the 22 symbols in `Characters` show, although the sign stores their codes and reports no error.
 
 [Pictures](#pictures):
 

@@ -2,6 +2,7 @@
 using NogginSign.Protocols.Alpha;
 using NogginSign.Protocols.Alpha.Constants;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
@@ -64,6 +65,20 @@ public class PictureTests
 		var picture = new SignPicture(Triangle, label);
 
 		Assert.Equal(expectedStart, picture.ToString().Substring(0, picture.RowsIndex));
+	}
+
+	[Fact]
+	public void Emoji_match_the_height_of_normal_text()
+	{
+		var fields = typeof(Emoji).GetFields();
+
+		Assert.NotEmpty(fields);
+		Assert.All(fields, field =>
+		{
+			var picture = new SignPicture((IReadOnlyList<string>)field.GetValue(null));
+			Assert.Equal(7, picture.Height);
+			Assert.All(picture.Rows, row => Assert.Matches("^[0-3]+$", row));
+		});
 	}
 
 	[Fact]

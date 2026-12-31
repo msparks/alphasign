@@ -3,6 +3,8 @@
 /// <summary>
 /// Extended characters.
 /// These can be inserted into STRING or TEXT files.
+/// The manual says they only work on BetaBrite 1036, AlphaPremiere 9000 and AlphaEclipse signs.
+/// Other signs may show nothing, so use a <see cref="SignPicture"/> instead.
 /// </summary>
 public static class Characters
 {
