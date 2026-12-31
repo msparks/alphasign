@@ -13,6 +13,7 @@ online. They cover what NogginSign uses, not the whole protocol. See [Sources](#
 - [Colours, fonts and speed](#colours-fonts-and-speed)
 - [Store several messages](#store-several-messages)
 - [Values that change](#values-that-change)
+- [Pictures](#pictures)
 - [Clock](#clock)
 - [Beep, reset and clear](#beep-reset-and-clear)
 - [Read from the sign](#read-from-the-sign)
@@ -57,7 +58,8 @@ NogginSign always uses type `Z` and address `00`, so every sign on the cable get
 | `G` | Write a string | `SignString` |
 | `E` | Special functions, such as the clock and memory | `AllocateMemory`, `SetTime`, `Beep` and others |
 | `B`, `H`, `F` | Read a text, a string or a special function | `ReadText`, `ReadString`, `ReadTime` and [others](#read-from-the-sign) |
-| `I`, `K`, `M` | Write a picture (small, RGB or large) | Not supported |
+| `I` | Write a small picture | `SignPicture` |
+| `K`, `M` | Write an RGB or large picture | Not supported |
 
 ### Control codes
 
@@ -322,7 +324,7 @@ Each file in the memory table is 11 characters:
 | Part | First file | Meaning |
 |---|---|---|
 | Label | `A` | One character. Don't use `0`, which is the priority message. |
-| Type | `A` | `A` for a text, `B` for a string |
+| Type | `A` | `A` for a text, `B` for a string, `D` for a [picture](#pictures) |
 | Keyboard | `U` | `U` if the sign's remote control can change it, `L` if it can't. Strings must be `L`. |
 | Size | `0040` | Bytes to reserve, in hex. This is 64. |
 | Times | `FFFF` | When to show a text. `FF` is always. Strings use `0000`. |
@@ -363,6 +365,52 @@ _01Z00_02G121_04
 - Fixed width characters, and values that are always the same length, stop the rest of the text from moving
   when the value changes.
 - Strings can have colours, but the two rainbow colours don't work in them.
+
+## Pictures
+
+A small picture can be up to 31 pixels high and 255 wide. Like a string, it is stored on the sign and shown by a
+text:
+
+```csharp
+var picture = new SignPicture(["00200", "02020", "22222"], label: "B");
+var text = new SignText(picture.InsertCode, mode: Mode.NormalHold);
+
+sign.Send(new AllocateMemory(text, picture));
+sign.Send(picture);
+sign.Send(text);
+sign.Send(new SetRunSequence(new[] { text }));
+sign.Send(new SignText(null, priority: true));
+```
+
+```text
+_01Z00_02E$AAU0040FFFFBDU03054000_04
+_01Z00_02IB030500200_0D02020_0D22222_0D_04
+_01Z00_02AA_1B0b_14B_04
+_01Z00_02E.TUA_04
+_01Z00_02A0_04
+```
+
+This is a green triangle. Each row has one character for each pixel:
+
+| Code | Colour | | Code | Colour |
+|---|---|---|---|---|
+| `0` | Off | | `5` | Dim green |
+| `1` | Red | | `6` | Brown |
+| `2` | Green | | `7` | Orange |
+| `3` | Amber | | `8` | Yellow |
+| `4` | Dim red | | | |
+
+The `["00200", ...]` syntax needs C# 12. Use `new[] { "00200", ... }` in older versions.
+
+- **Memory table:** the size is the height, then the width, as two hex digits each. After it is the number of colours:
+  `1000` for one, `2000` for three or `4000` for eight. Set this with the `colors` parameter.
+- **Picture packet:** after `I` and the label are the same height and width, then the rows. Each row ends with `_0D`.
+- **Showing it:** `_14B` is where the picture goes: code `_14`, then the picture's label.
+- **Tall pictures:** the sign we tried shows a picture at the height of the text's font. If it is taller than normal
+  text, put `Charsets.FULL_HEIGHT_STD` before the insert code.
+- **Pause:** the sign needs at least 100 ms between the width and the first row. `Sign` does this for you.
+
+The sign goes blank while it receives a picture, so this isn't suitable for smooth animation.
 
 ## Clock
 
@@ -517,7 +565,7 @@ _01Z00_02E!00_04
 
 Use `_` and two hex digits for control codes. To turn the speaker off, send `FF` instead of `00`.
 
-The manual also covers pictures, showing texts at set times, dimming, counters and sending checksums.
+The manual also covers larger pictures, showing texts at set times, dimming, counters and sending checksums.
 
 ## Things to watch out for
 
@@ -559,6 +607,14 @@ Colours, using `SignMarkup`:
 - A string reads back correctly, before and after its value is changed.
 - After `AllocateMemory` and `SetRunSequence`, the sign reports the text and the run sequence as locked (`L`), although
   NogginSign sends them as unlocked (`U`). We don't know why.
+
+[Pictures](#pictures):
+
+- Pictures up to the largest size, 31 x 255, were stored and read back the same, apart from the colours below.
+- It only stores three colours. It changes dim red to red, dim green to green, and brown, orange and yellow to amber.
+- A picture 16 pixels high shows only 8 pixels high with the default font, and full height after
+  `Charsets.FULL_HEIGHT_STD`. `Charsets.DOUBLE_HIGH_ON` makes no difference.
+- A priority message can show a stored picture.
 
 The rest comes from the manual and the Python library. The packets shown are what NogginSign sends, but that
 doesn't mean every sign supports them. Please add to this list when you try something.

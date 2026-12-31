@@ -358,7 +358,8 @@ static async Task ShowInfo(Dictionary<string, string> options)
 	foreach (var file in files)
 	{
 		var type = file.Type == MemoryFileType.Unknown ? $"Unknown type {file.TypeCode}" : file.Type.ToString();
-		Console.WriteLine($"  {file.Label}  {type}, {file.Size} bytes{(file.Locked ? ", locked" : "")}");
+		var size = file.Type == MemoryFileType.Picture ? $"{file.Size / 256} high x {file.Size % 256} wide" : $"{file.Size} bytes";
+		Console.WriteLine($"  {file.Label}  {type}, {size}{(file.Locked ? ", locked" : "")}");
 	}
 
 	var sequence = sign.Read(new ReadRunSequence());

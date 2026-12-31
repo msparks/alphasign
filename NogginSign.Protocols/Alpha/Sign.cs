@@ -22,6 +22,11 @@ public sealed class Sign : ISign, IDisposable
 	/// </summary>
 	private const int ClearMemoryDelayMilliseconds = 1000;
 
+	/// <summary>
+	/// How long the sign needs between the size of a picture and its first row. The manual says at least 100.
+	/// </summary>
+	private const int PictureDelayMilliseconds = 150;
+
 	private readonly string _portName;
 
 	private SerialPort _port;
@@ -71,7 +76,16 @@ public sealed class Sign : ISign, IDisposable
 		}
 
 		var commandText = command.ToString();
-		Write(commandText);
+		if (command is SignPicture picture)
+		{
+			Write(commandText.Substring(0, picture.RowsIndex));
+			Thread.Sleep(PictureDelayMilliseconds);
+			Write(commandText.Substring(picture.RowsIndex));
+		}
+		else
+		{
+			Write(commandText);
+		}
 
 		if (command is ClearMemory || command is AllocateMemory)
 		{

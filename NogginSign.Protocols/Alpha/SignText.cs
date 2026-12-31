@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace NogginSign.Protocols.Alpha;
 
-public class SignText : SignFile
+public class SignText : SizedSignFile
 {
     private const int DefaultSize = 64;
     private const int MaxSize = 0xFFFF;

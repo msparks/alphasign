@@ -42,7 +42,7 @@ public class MemoryFile
 	public bool Locked { get; }
 
 	/// <summary>
-	/// The bytes allocated. For a picture this is the height x 256, plus the width.
+	/// The bytes allocated. For a picture this is the height x 256, plus the width, in pixels.
 	/// </summary>
 	public int Size { get; }
 

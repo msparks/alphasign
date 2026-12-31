@@ -6,7 +6,7 @@ using System.Linq;
 namespace NogginSign.Protocols.Alpha;
 
 /// <summary>
-/// Reserves space in the sign's memory for texts and strings.
+/// Reserves space in the sign's memory for texts, strings and pictures.
 /// This replaces the whole memory table and erases all the messages stored on the sign,
 /// so allocate every file you need together, then send each of them.
 /// <see cref="Sign.Send"/> waits a second after this, as it does for <see cref="ClearMemory"/>.
@@ -15,7 +15,7 @@ public class AllocateMemory : ISignCommand
 {
 	private readonly Packet _packet;
 
-	/// <param name="files">Every text and string the sign needs to store</param>
+	/// <param name="files">Every text, string and picture the sign needs to store</param>
 	public AllocateMemory(params SignFile[] files)
 	{
 		// With no files, this would be the command to clear the memory

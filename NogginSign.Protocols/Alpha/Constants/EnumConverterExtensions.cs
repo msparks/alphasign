@@ -73,6 +73,17 @@ internal static class EnumConverterExtensions
 		};
 	}
 
+	internal static string ToCode(this PictureColors colors)
+	{
+		return colors switch
+		{
+			PictureColors.Monochrome => "1000",
+			PictureColors.ThreeColor => "2000",
+			PictureColors.EightColor => "4000",
+			_ => throw new ArgumentException("Not a valid number of colors", nameof(colors))
+		};
+	}
+
 	/// <summary>
 	/// Finds the position with this code
 	/// </summary>

@@ -7,7 +7,7 @@ namespace NogginSign.Protocols.Alpha;
 /// A short piece of data that can be shown inside a <see cref="SignText"/>.
 /// Sending a new value updates it on the sign, without sending the text again.
 /// </summary>
-public class SignString : SignFile
+public class SignString : SizedSignFile
 {
 	private const int DefaultSize = 32;
 	private const int MaxSize = 125;
