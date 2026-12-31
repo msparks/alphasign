@@ -190,6 +190,50 @@ strings.
 Sizes are fixed when memory is allocated. If you set a size, you get an exception when the data is
 too long for it. A priority message hides other texts until it is cleared.
 
+## Pictures
+
+A picture is stored on the sign and shown inside a text. Draw it with one character for each pixel, such as `0` for
+off, `1` for red, `2` for green and `3` for amber. This shows a smiling face with "Hi" beside it:
+
+```csharp
+using var sign = new Sign("COM6");
+sign.Connect();
+
+var face = new SignPicture([
+    "0000033333300000",
+    "0003333333333000",
+    "0033333333333300",
+    "0333333333333330",
+    "0333223333223330",
+    "3333223333223333",
+    "3333333333333333",
+    "3333333333333333",
+    "3333333333333333",
+    "3331333333331333",
+    "3331133333311333",
+    "0333113333113330",
+    "0333311111133330",
+    "0033333333333300",
+    "0003333333333000",
+    "0000033333300000"
+], label: "B");
+var text = new SignText($"{Charsets.FULL_HEIGHT_STD}{face.InsertCode} Hi", mode: Mode.NormalHold);
+
+sign.Send(new AllocateMemory(text, face));
+sign.Send(face);
+sign.Send(text);
+sign.Send(new SetRunSequence(new[] { text }));
+sign.Send(new SignText(null, priority: true)); // Clear any priority message, which would hide the picture
+```
+
+As with strings, `AllocateMemory` erases the sign's messages, so include everything you need in it.
+
+A picture is shown at the height of the text's font. `FULL_HEIGHT_STD` lets this one use all 16 rows of a 16 pixel high
+sign. Without it, the picture is only 8 pixels high.
+
+The `[...]` syntax needs C# 12. Use `new[] { ... }` in older versions. The
+[protocol notes](docs/protocol.md#pictures) have the other colours and the size limits.
+
 ## Date and time
 
 Set the sign's clock, then use `ClockCodes` to show it in a message:
