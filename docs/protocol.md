@@ -452,13 +452,25 @@ labels.
 
 The emojis are all 7 pixels high, to match normal text, and only use red, green and amber:
 
-| Group | Names |
-|---|---|
-| Faces | `SMILE`, `LAUGH`, `WINK`, `COOL`, `HEART_EYES`, `NEUTRAL`, `SURPRISED`, `SAD`, `ANGRY`, `SKULL`, `GHOST`, `ALIEN` |
-| Weather | `SUN`, `MOON`, `CLOUD`, `RAIN`, `LIGHTNING`, `SNOWFLAKE`, `UMBRELLA`, `RAINBOW` |
-| Nature | `FIRE`, `TREE`, `FLOWER`, `CAT`, `FISH` |
-| Objects | `HOUSE`, `CAR`, `ROCKET`, `COFFEE`, `CAKE`, `GIFT`, `BELL`, `TROPHY`, `MUSICAL_NOTE` |
-| Symbols | `HEART`, `STAR`, `THUMBS_UP`, `CHECK_MARK`, `CROSS_MARK`, `WARNING`, `ARROW_UP`, `ARROW_DOWN`, `ARROW_LEFT`, `ARROW_RIGHT` |
+![The 44 emojis as they are drawn on the sign, with their names](images/emojis.svg)
+
+These are the names to use, with the standard emoji that each one is based on:
+
+| Group | | | | |
+|---|---|---|---|---|
+| Faces | 🙂 `SMILE` | 😃 `LAUGH` | 😉 `WINK` | 😎 `COOL` |
+|  | 😍 `HEART_EYES` | 😐 `NEUTRAL` | 😮 `SURPRISED` | 🙁 `SAD` |
+|  | 😠 `ANGRY` | 💀 `SKULL` | 👻 `GHOST` | 👽 `ALIEN` |
+| Weather | ☀️ `SUN` | 🌙 `MOON` | ☁️ `CLOUD` | 🌧️ `RAIN` |
+|  | ⚡ `LIGHTNING` | ❄️ `SNOWFLAKE` | ☂️ `UMBRELLA` | 🌈 `RAINBOW` |
+| Nature | 🔥 `FIRE` | 🌲 `TREE` | 🌸 `FLOWER` | 🐱 `CAT` |
+|  | 🐟 `FISH` |  |  |  |
+| Objects | 🏠 `HOUSE` | 🚗 `CAR` | 🚀 `ROCKET` | ☕ `COFFEE` |
+|  | 🎂 `CAKE` | 🎁 `GIFT` | 🔔 `BELL` | 🏆 `TROPHY` |
+|  | 🎵 `MUSICAL_NOTE` |  |  |  |
+| Symbols | ❤️ `HEART` | ⭐ `STAR` | 👍 `THUMBS_UP` | ✔️ `CHECK_MARK` |
+|  | ❌ `CROSS_MARK` | ⚠️ `WARNING` | ⬆️ `ARROW_UP` | ⬇️ `ARROW_DOWN` |
+|  | ⬅️ `ARROW_LEFT` | ➡️ `ARROW_RIGHT` |  |  |
 
 - **Memory table:** the size is the height, then the width, as two hex digits each. After it is the number of colours:
   `1000` for one, `2000` for three or `4000` for eight. Set this with the `colors` parameter.
