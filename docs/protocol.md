@@ -390,7 +390,7 @@ _01Z00_02E.TUA_04
 _01Z00_02A0_04
 ```
 
-This is a green triangle. Each row has one character for each pixel:
+This shows only a green triangle, because the text has nothing else in it. Each row has one character for each pixel:
 
 | Code | Colour | | Code | Colour |
 |---|---|---|---|---|
@@ -401,6 +401,35 @@ This is a green triangle. Each row has one character for each pixel:
 | `4` | Dim red | | | |
 
 The `["00200", ...]` syntax needs C# 12. Use `new[] { "00200", ... }` in older versions.
+
+To show a picture among words, put its insert code where you want it in the text:
+
+```csharp
+var heart = new SignPicture([
+    "0110110",
+    "1111111",
+    "1111111",
+    "1111111",
+    "0111110",
+    "0011100",
+    "0001000"
+], label: "B");
+var text = new SignText($"I {heart.InsertCode} LEDs", mode: Mode.NormalHold);
+
+sign.Send(new AllocateMemory(text, heart));
+sign.Send(heart);
+sign.Send(text);
+sign.Send(new SetRunSequence(new[] { text }));
+```
+
+```text
+_01Z00_02E$AAU0040FFFFBDU07074000_04
+_01Z00_02IB07070110110_0D1111111_0D1111111_0D1111111_0D0111110_0D0011100_0D0001000_0D_04
+_01Z00_02AA_1B0bI _14B LEDs_04
+_01Z00_02E.TUA_04
+```
+
+This shows a red heart between "I" and "LEDs".
 
 - **Memory table:** the size is the height, then the width, as two hex digits each. After it is the number of colours:
   `1000` for one, `2000` for three or `4000` for eight. Set this with the `colors` parameter.
@@ -615,7 +644,7 @@ Colours, using `SignMarkup`:
 - A picture 16 pixels high shows only 8 pixels high with the default font, and full height after
   `Charsets.FULL_HEIGHT_STD`. `Charsets.DOUBLE_HIGH_ON` makes no difference.
 - A priority message can show a stored picture.
-- A picture and text can be side by side.
+- A picture and text can be side by side, including a picture between words.
 
 The rest comes from the manual and the Python library. The packets shown are what NogginSign sends, but that
 doesn't mean every sign supports them. Please add to this list when you try something.

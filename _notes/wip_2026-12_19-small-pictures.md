@@ -115,6 +115,7 @@ To decide:
 - 2026-12-31 — Branch created, WIP file started.
 - 2026-12-31 — Sent two pictures to the TeleCaster as raw packets and read them back correctly. This replaced its text `A` and string `1` from the CLI's `string-setup`.
 - 2026-12-31 — Added `SignPicture`, with the pause in `Sign`, unit tests and docs. The CLI's `info` shows a picture's height and width. Sent a 31 x 255 picture (2.2 seconds) and a 16 x 16 face to the TeleCaster with it, and both read back the same.
+- 2026-12-31 — Added a picture example to the README, and one with a heart between words to `docs/protocol.md`. The user saw the heart correctly on the TeleCaster.
 
 ---
 
